@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 9 Coordinate Geometry — Self-Guided Lesson</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth transitions and print styling for the Homework Worksheet */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .slide-fade-in {
+      animation: fadeSlide 0.28s ease-out forwards;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+
+    /* Print rules so clicking Print inside the Homework Modal prints ONLY the clean worksheet */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-homework-area,
+      #printable-homework-area * {
+        visibility: visible;
+      }
+      #printable-homework-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Lesson Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-mono font-bold text-lg shadow-inner">
+          (x,y)
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">
+            Grade 9 Coordinate Geometry
+          </h1>
+          <p class="text-xs text-slate-300">Self-Guided Interactive Lesson</p>
+        </div>
+      </div>
+
+      <!-- Center Slide Selector & Progress -->
+      <div class="flex items-center gap-3">
+        <label for="slide-jump" class="sr-only">Jump to slide</label>
+        <select
+          id="slide-jump"
+          onchange="goToSlide(Number(this.value))"
+          class="bg-slate-800 text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[210px] sm:max-w-xs"
+        ></select>
+        <span id="slide-counter" class="text-xs font-mono bg-slate-800 px-2.5 py-1.5 rounded-lg text-indigo-300 border border-slate-700">
+          1 / 11
+        </span>
+      </div>
+
+      <!-- Quick Homework Link in Header -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openHomeworkModal()"
+          class="text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5"
+        >
+          <span>📄</span>
+          <span>Homework Sheet</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Visual Progress Bar -->
+    <div class="w-full bg-slate-800 h-1.5">
+      <div id="progress-bar" class="bg-indigo-500 h-1.5 transition-all duration-300" style="width: 9%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDE CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+    <div id="slide-stage" class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 min-h-[520px] flex flex-col justify-between slide-fade-in">
+      <!-- Dynamic Slide Content Injected Here -->
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION CONTROLS -->
+  <footer class="bg-white border-t border-slate-200 sticky bottom-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button
+        id="btn-prev"
+        type="button"
+        onclick="prevSlide()"
+        class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2 min-h-[44px]"
+      >
+        <span>←</span>
+        <span>Previous</span>
+      </button>
+
+      <!-- Slide Dots (Hidden on very small screens, shown sm+) -->
+      <div id="slide-dots" class="hidden sm:flex items-center gap-1.5" aria-label="Slide pagination"></div>
+
+      <button
+        id="btn-next"
+        type="button"
+        onclick="nextSlide()"
+        class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:pointer-events-none transition shadow-sm flex items-center gap-2 min-h-[44px]"
+      >
+        <span id="btn-next-label">Next Slide</span>
+        <span>→</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- HOMEWORK WORKSHEET MODAL (Printable & Downloadable) -->
+  <div
+    id="homework-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="hwk-modal-title"
+  >
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+      <!-- Modal Action Bar -->
+      <div class="no-print bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📄</span>
+          <h2 id="hwk-modal-title" class="font-bold text-base">Homework Worksheet: Plotting Coordinate Letters</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          >
+            <span>🖨️</span>
+            <span>Print Worksheet</span>
+          </button>
+          <a
+            id="download-hwk-link"
+            href="#"
+            download="Hwk_Plotting_Coordinate_Letters.html"
+            class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          >
+            <span>⬇️</span>
+            <span>Download Sheet</span>
+          </a>
+          <button
+            type="button"
+            onclick="closeHomeworkModal()"
+            class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition"
+          >
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Worksheet Content -->
+      <div id="printable-homework-area" class="p-6 overflow-y-auto space-y-5 text-slate-900">
+        <div class="border-b-2 border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-xl font-extrabold tracking-tight">Plotting Coordinate Letters</h3>
+            <p class="text-xs text-slate-600">Grade 9 Coordinate Geometry — Homework Assignment (Also available on the teacher's desk)</p>
+          </div>
+          <div class="text-xs font-mono text-slate-600 space-y-1">
+            <div>Name: ___________________________</div>
+            <div>Class / Date: ____________________</div>
+          </div>
+        </div>
+
+        <!-- 2x2 Worksheet Grid matching the PDF -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Card (a) -->
+          <div class="border border-slate-400 rounded-xl overflow-hidden flex flex-col">
+            <div class="bg-rose-200 border-b border-slate-400 px-3 py-1.5 font-bold text-sm">(a)</div>
+            <div class="p-3 flex flex-col items-center">
+              <div id="hwk-print-grid-a" class="w-full max-w-[250px]"></div>
+              <div class="w-full text-xs mt-2 space-y-2 font-mono leading-relaxed">
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(2, 5) (3, 5) (3, 9) (2, 9) (2, 5)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(5, 6) (5, 5) (6, 5) (6, 2) (7, 2) (7, 5) (8, 5) (8, 6) (5, 6)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card (b) -->
+          <div class="border border-slate-400 rounded-xl overflow-hidden flex flex-col">
+            <div class="bg-amber-200 border-b border-slate-400 px-3 py-1.5 font-bold text-sm">(b)</div>
+            <div class="p-3 flex flex-col items-center">
+              <div id="hwk-print-grid-b" class="w-full max-w-[250px]"></div>
+              <div class="w-full text-xs mt-2 space-y-2 font-mono leading-relaxed">
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(5, 5) (5, 6) (3, 6) (3, 9) (2, 9) (2, 5) (5, 5)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(6, 1) (7, 1) (7, 4) (8, 4) (8, 1) (9, 1) (9, 5) (6, 5) (6, 1)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card (c) -->
+          <div class="border border-slate-400 rounded-xl overflow-hidden flex flex-col">
+            <div class="bg-lime-200 border-b border-slate-400 px-3 py-1.5 font-bold text-sm">(c)</div>
+            <div class="p-3 flex flex-col items-center">
+              <div id="hwk-print-grid-c" class="w-full max-w-[250px]"></div>
+              <div class="w-full text-xs mt-2 space-y-2 font-mono leading-relaxed">
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(2, -2) (3, -2) (3, 1) (4, 1) (4, 2) (1, 2) (1, 1) (2, 1) (2, -2)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(-4, -1) (-3, -1) (-3, 1) (-1, 1) (-1, 4) (-4, 4) (-4, -1)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(-3, 2) (-2, 2) (-2, 3) (-3, 3) (-3, 2)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card (d) -->
+          <div class="border border-slate-400 rounded-xl overflow-hidden flex flex-col">
+            <div class="bg-purple-200 border-b border-slate-400 px-3 py-1.5 font-bold text-sm">(d)</div>
+            <div class="p-3 flex flex-col items-center">
+              <div id="hwk-print-grid-d" class="w-full max-w-[250px]"></div>
+              <div class="w-full text-xs mt-2 space-y-2 font-mono leading-relaxed">
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(-4, -2) (-1, -2) (-1, 2) (-4, 2) (-4, -2)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(-3, -1) (-2, -1) (-2, 1) (-3, 1) (-3, -1)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(1, -3) (4, -3) (4, 3) (1, 3) (1, 0) (3, 0) (3, -2) (1, -2) (1, -3)</p>
+                <p><strong class="font-sans">Join the following points in order:</strong><br/>(2, 1) (3, 1) (3, 2) (2, 2) (2, 1)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-400 rounded-xl p-3 text-sm font-semibold">
+          Rearrange the 8 letters you plotted to make a related mathematical word:
+          <span class="inline-block border-b-2 border-slate-800 w-48 ml-2"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    /*************************************************************************
+     * 1. GLOBAL STATE & LESSON METADATA
+     *************************************************************************/
+    let currentSlide = 0;
+
+    // Slide-specific interactive state
+    const state = {
+      // Slide 2: Vocabulary Explorer
+      selectedVocab: 'Origin',
+
+      // Slide 3: Plotting Points (x, y)
+      s3ActivePoint: 'A',
+      s3CustomX: 2,
+      s3CustomY: -3,
+      s3ShowCustom: false,
+
+      // Slide 4: Quadrants Explorer
+      s4SelectedQuad: 1,
+
+      // Slide 5: Concept Check (x > 0, y < 0)
+      s5SelectedQuad: null,
+
+      // Slide 6: Exercise 12A Q1 (Read coordinates & quadrants)
+      s6Inputs: {
+        J: { x: '', y: '', q: '' },
+        K: { x: '', y: '', q: '' },
+        L: { x: '', y: '', q: '' },
+        M: { x: '', y: '', q: '' },
+        N: { x: '', y: '', q: '' },
+      },
+      s6Checked: false,
+      s6Revealed: false,
+
+      // Slide 7: Exercise 12A Q2 & Q3 (Interactive grid plotting)
+      s7Target: 'P',
+      s7Plotted: {}, // e.g., { P: {x: 2, y: 1} }
+      s7Feedback: 'Select a point below, then click its exact position on the grid.',
+      s7FeedbackType: 'neutral',
+      s7ShowQuads: false,
+
+      // Slide 8: Exercise 12A Q4 (Lines & Regions a-h)
+      s8Part: 'a',
+      s8RevealedParts: {},
+
+      // Slide 9: Exercise 12A Q5 (Collinear points & rules)
+      s9Set: 'a',
+      s9PlottedA: false,
+      s9LineA: false,
+      s9RuleA: '',
+      s9PlottedB: false,
+      s9LineB: false,
+      s9RuleB: '',
+
+      // Slide 10: Plotting line y = 2x + 1
+      s10Table: {
+        '-3': '',
+        '-2': '',
+        '-1': '',
+        '0': '',
+        '1': '',
+        '2': '',
+      },
+      s10ShowLine: false,
+
+      // Slide 11: Homework Digital Practice
+      s11Tab: 'a',
+      s11ShowLetters: { a: false, b: false, c: false, d: false },
+      s11WordGuess: '',
+      s11WordChecked: false,
+    };
+
+    const SLIDE_TITLES = [
+      '1. Welcome & Lesson Guide',
+      '2. Warm-Up: Cartesian Vocabulary',
+      '3. Plotting Points: (x, y)',
+      '4. The Four Quadrants',
+      '5. Concept Check: Signs in Quadrants',
+      '6. Exercise 12A (Q1): Reading Points',
+      '7. Exercise 12A (Q2–3): Plotting Points',
+      '8. Exercise 12A (Q4): Lines & Regions',
+      '9. Exercise 12A (Q5): Collinear & Rules',
+      '10. Plotting a Line: y = 2x + 1',
+      '11. Homework: Coordinate Letters',
+    ];
+
+    /*************************************************************************
+     * 2. REUSABLE SVG CARTESIAN PLANE GENERATOR
+     *************************************************************************/
+    /**
+     * Generates a crisp, responsive SVG coordinate grid.
+     * @param {Object} opts Configuration options
+     */
+    function buildCartesianSVG(opts = {}) {
+      const {
+        minX = -6,
+        maxX = 6,
+        minY = -6,
+        maxY = 6,
+        size = 380,
+        padding = 34,
+        points = [],        // [{x, y, label, color, r}]
+        lines = [],         // [{x1, y1, x2, y2, color, dash, width, label}]
+        regions = [],       // [{x1, y1, x2, y2, fill, opacity}]
+        dashedGuides = [],  // [{x, y, color}] draws dashed L-path from origin
+        interactiveId = '', // if set, attaches click handler data attributes
+        quadrantClick = false,
+        showQuadLabels = false,
+        highlightOrigin = false,
+        highlightAxes = false,
+      } = opts;
+
+      const plotW = size - padding * 2;
+      const plotH = size - padding * 2;
+      const rangeX = maxX - minX;
+      const rangeY = maxY - minY;
+
+      const toSvgX = (x) => padding + ((x - minX) / rangeX) * plotW;
+      const toSvgY = (y) => padding + ((maxY - y) / rangeY) * plotH;
+
+      const originX = toSvgX(0);
+      const originY = toSvgY(0);
+
+      let svg = `<svg viewBox="0 0 ${size} ${size}" class="w-full h-auto select-none bg-white rounded-xl border border-slate-200 shadow-inner" ${
+        interactiveId ? `id="${interactiveId}"` : ''
+      }>`;
+
+      // Defs for arrowheads
+      svg += `
+        <defs>
+          <marker id="arrow-axis" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a" />
+          </marker>
+          <marker id="arrow-line" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#4f46e5" />
+          </marker>
+        </defs>
+      `;
+
+      // 1. Shaded Regions (e.g., Quadrants / Half-planes)
+      regions.forEach((reg) => {
+        const rx1 = toSvgX(Math.min(reg.x1, reg.x2));
+        const rx2 = toSvgX(Math.max(reg.x1, reg.x2));
+        const ry1 = toSvgY(Math.max(reg.y1, reg.y2));
+        const ry2 = toSvgY(Math.min(reg.y1, reg.y2));
+        svg += `<rect x="${rx1}" y="${ry1}" width="${rx2 - rx1}" height="${ry2 - ry1}" fill="${reg.fill || '#f43f5e'}" fill-opacity="${
+          reg.opacity ?? 0.22
+        }" />`;
+      });
+
+      // Clickable Quadrant overlays if enabled
+      if (quadrantClick && minX < 0 && maxX > 0 && minY < 0 && maxY > 0) {
+        const quads = [
+          { q: 1, x: originX, y: padding, w: toSvgX(maxX) - originX, h: originY - padding },
+          { q: 2, x: padding, y: padding, w: originX - padding, h: originY - padding },
+          { q: 3, x: padding, y: originY, w: originX - padding, h: toSvgY(minY) - originY },
+          { q: 4, x: originX, y: originY, w: toSvgX(maxX) - originX, h: toSvgY(minY) - originY },
+        ];
+        quads.forEach((qd) => {
+          svg += `<rect x="${qd.x}" y="${qd.y}" width="${qd.w}" height="${qd.h}" fill="transparent" class="cursor-pointer hover:fill-indigo-500/10 transition" onclick="handleQuadrantClick(${qd.q})" />`;
+        });
+      }
+
+      // 2. Grid lines
+      for (let x = minX; x <= maxX; x++) {
+        const sx = toSvgX(x);
+        svg += `<line x1="${sx}" y1="${padding}" x2="${sx}" y2="${size - padding}" stroke="#cbd5e1" stroke-width="1" />`;
+      }
+      for (let y = minY; y <= maxY; y++) {
+        const sy = toSvgY(y);
+        svg += `<line x1="${padding}" y1="${sy}" x2="${size - padding}" y2="${sy}" stroke="#cbd5e1" stroke-width="1" />`;
+      }
+
+      // 3. Quadrant watermarks (optional)
+      if (showQuadLabels && minX < 0 && maxX > 0) {
+        const qPos = [
+          { label: '1st Quadrant (+, +)', x: (originX + toSvgX(maxX)) / 2, y: (padding + originY) / 2 },
+          { label: '2nd Quadrant (-, +)', x: (padding + originX) / 2, y: (padding + originY) / 2 },
+          { label: '3rd Quadrant (-, -)', x: (padding + originX) / 2, y: (originY + toSvgY(minY)) / 2 },
+          { label: '4th Quadrant (+, -)', x: (originX + toSvgX(maxX)) / 2, y: (originY + toSvgY(minY)) / 2 },
+        ];
+        qPos.forEach((qp) => {
+          svg += `<text x="${qp.x}" y="${qp.y}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#64748b" opacity="0.85">${qp.label}</text>`;
+        });
+      }
+
+      // 4. Axes (x-axis and y-axis)
+      const axisColor = highlightAxes ? '#4f46e5' : '#0f172a';
+      const axisWidth = highlightAxes ? 3 : 2;
+
+      // X-axis
+      if (minY <= 0 && maxY >= 0) {
+        const arrowAttr = minX < 0 ? 'marker-start="url(#arrow-axis)" marker-end="url(#arrow-axis)"' : 'marker-end="url(#arrow-axis)"';
+        svg += `<line x1="${padding - 4}" y1="${originY}" x2="${size - padding + 6}" y2="${originY}" stroke="${axisColor}" stroke-width="${axisWidth}" ${arrowAttr} />`;
+        svg += `<text x="${size - padding + 14}" y="${originY + 4}" font-size="13" font-weight="700" font-style="italic" fill="${axisColor}">x</text>`;
+      }
+
+      // Y-axis
+      if (minX <= 0 && maxX >= 0) {
+        const arrowAttr = minY < 0 ? 'marker-start="url(#arrow-axis)" marker-end="url(#arrow-axis)"' : 'marker-end="url(#arrow-axis)"';
+        svg += `<line x1="${originX}" y1="${size - padding + 4}" x2="${originX}" y2="${padding - 6}" stroke="${axisColor}" stroke-width="${axisWidth}" ${arrowAttr} />`;
+        svg += `<text x="${originX}" y="${padding - 13}" text-anchor="middle" font-size="13" font-weight="700" font-style="italic" fill="${axisColor}">y</text>`;
+      }
+
+      // 5. Axis Tick Numbers
+      const step = rangeX > 14 ? 2 : 1;
+      for (let x = minX; x <= maxX; x += step) {
+        if (x === 0) continue;
+        const sx = toSvgX(x);
+        const ly = minY <= 0 && maxY >= 0 ? originY + 14 : size - padding + 15;
+        svg += `<text x="${sx}" y="${ly}" text-anchor="middle" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#334155">${x}</text>`;
+      }
+      for (let y = minY; y <= maxY; y += step) {
+        if (y === 0) continue;
+        const sy = toSvgY(y);
+        const lx = minX <= 0 && maxX >= 0 ? originX - 8 : padding - 8;
+        svg += `<text x="${lx}" y="${sy + 3.5}" text-anchor="end" font-size="10.5" font-family="JetBrains Mono, monospace" fill="#334155">${y}</text>`;
+      }
+
+      // Origin label O
+      if (minX <= 0 && maxX >= 0 && minY <= 0 && maxY >= 0) {
+        svg += `<text x="${originX - 7}" y="${originY + 14}" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">O</text>`;
+      }
+
+      // 6. Dashed Step Guides (for plotting points demonstration)
+      dashedGuides.forEach((g) => {
+        const gx = toSvgX(g.x);
+        const gy = toSvgY(g.y);
+        const col = g.color || '#4f46e5';
+        // Horizontal move along x-axis
+        svg += `<line x1="${originX}" y1="${originY}" x2="${gx}" y2="${originY}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5,4" />`;
+        // Vertical move to y
+        svg += `<line x1="${gx}" y1="${originY}" x2="${gx}" y2="${gy}" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="5,4" />`;
+      });
+
+      // 7. Lines / Polygons
+      lines.forEach((ln) => {
+        const x1 = toSvgX(ln.x1);
+        const y1 = toSvgY(ln.y1);
+        const x2 = toSvgX(ln.x2);
+        const y2 = toSvgY(ln.y2);
+        const dash = ln.dash ? `stroke-dasharray="${ln.dash}"` : '';
+        const arrows = ln.arrows ? 'marker-start="url(#arrow-line)" marker-end="url(#arrow-line)"' : '';
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ln.color || '#4f46e5'}" stroke-width="${
+          ln.width || 3
+        }" stroke-linecap="round" ${dash} ${arrows} />`;
+        if (ln.label) {
+          svg += `<text x="${x2 - 6}" y="${y2 - 8}" text-anchor="end" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${
+            ln.color || '#4f46e5'
+          }">${ln.label}</text>`;
+        }
+      });
+
+      // 8. Origin highlight ring (for vocabulary slide)
+      if (highlightOrigin) {
+        svg += `<circle cx="${originX}" cy="${originY}" r="9" fill="#f59e0b" fill-opacity="0.35" stroke="#d97706" stroke-width="2.5" />`;
+      }
+
+      // 9. Plotted Points
+      points.forEach((pt) => {
+        const px = toSvgX(pt.x);
+        const py = toSvgY(pt.y);
+        const r = pt.r || 5.5;
+        const fill = pt.color || '#2563eb';
+        svg += `<circle cx="${px}" cy="${py}" r="${r}" fill="${fill}" stroke="#ffffff" stroke-width="2" />`;
+        if (pt.label) {
+          const offsetX = pt.dx ?? 8;
+          const offsetY = pt.dy ?? -8;
+          svg += `<text x="${px + offsetX}" y="${py + offsetY}" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="#0f172a">${pt.label}</text>`;
+        }
+      });
+
+      // 10. Interactive Grid Click Targets (for Slide 7)
+      if (interactiveId === 'slide7-grid') {
+        for (let x = minX; x <= maxX; x++) {
+          for (let y = minY; y <= maxY; y++) {
+            const cx = toSvgX(x);
+            const cy = toSvgY(y);
+            svg += `<circle cx="${cx}" cy="${cy}" r="11" fill="transparent" class="cursor-pointer hover:fill-indigo-500/25" onclick="handleSlide7GridClick(${x}, ${y})"><title>(${x}, ${y})</title></circle>`;
+          }
+        }
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /*************************************************************************
+     * 3. SLIDE RENDERERS (11 SELF-GUIDED SLIDES)
+     *************************************************************************/
+    function renderSlide() {
+      const stage = document.getElementById('slide-stage');
+      stage.classList.remove('slide-fade-in');
+      void stage.offsetWidth; // trigger reflow for smooth animation
+      stage.classList.add('slide-fade-in');
+
+      // Update header & footer controls
+      document.getElementById('slide-jump').value = currentSlide;
+      document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${SLIDE_TITLES.length}`;
+      document.getElementById('progress-bar').style.width = `${((currentSlide + 1) / SLIDE_TITLES.length) * 100}%`;
+      document.getElementById('btn-prev').disabled = currentSlide === 0;
+      document.getElementById('btn-next').disabled = currentSlide === SLIDE_TITLES.length - 1;
+      document.getElementById('btn-next-label').textContent =
+        currentSlide === SLIDE_TITLES.length - 2 ? 'Go to Homework' : 'Next Slide';
+
+      renderDots();
+
+      switch (currentSlide) {
+        case 0:
+          stage.innerHTML = renderSlide1Title();
+          break;
+        case 1:
+          stage.innerHTML = renderSlide2Vocabulary();
+          break;
+        case 2:
+          stage.innerHTML = renderSlide3PlottingPoints();
+          break;
+        case 3:
+          stage.innerHTML = renderSlide4Quadrants();
+          break;
+        case 4:
+          stage.innerHTML = renderSlide5ConceptCheck();
+          break;
+        case 5:
+          stage.innerHTML = renderSlide6Ex12AQ1();
+          break;
+        case 6:
+          stage.innerHTML = renderSlide7Ex12AQ2Q3();
+          break;
+        case 7:
+          stage.innerHTML = renderSlide8Ex12AQ4();
+          break;
+        case 8:
+          stage.innerHTML = renderSlide9Ex12AQ5();
+          break;
+        case 9:
+          stage.innerHTML = renderSlide10PlotLine();
+          break;
+        case 10:
+          stage.innerHTML = renderSlide11Homework();
+          break;
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 1: TITLE & SELF-GUIDED LESSON OVERVIEW
+     * --------------------------------------------------------------------- */
+    function renderSlide1Title() {
+      return `
+        <div class="my-auto space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider border border-indigo-200">
+            <span>📐</span>
+            <span>Grade 9 Mathematics • Independent Lesson</span>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+              Coordinate Geometry: <span class="text-indigo-600">Introduction</span>
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 max-w-3xl">
+              Welcome! Since your teacher is away today, this interactive presentation will guide you step-by-step through plotting points, quadrants, regions, and straight-line graphs.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+            <!-- How to complete this lesson -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2 text-base">
+                <span>🧭</span>
+                <span>How to Work Through Today's Lesson</span>
+              </h3>
+              <ol class="space-y-2.5 text-sm text-slate-700 list-decimal list-inside">
+                <li><strong>Get your notebook ready:</strong> Write down key definitions and draw the required graphs in your book.</li>
+                <li><strong>Interact before revealing:</strong> Try every interactive check on screen before clicking solution buttons.</li>
+                <li><strong>Use the navigation bar:</strong> Move at your own pace using <em>Next Slide</em> or the top slide menu.</li>
+                <li><strong>Homework at the end:</strong> Access the Homework Worksheet via the link on Slide 11 (or pick up a printed copy on the <strong>teacher's desk</strong>).</li>
+              </ol>
+            </div>
+
+            <!-- Learning Objectives -->
+            <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 space-y-3">
+              <h3 class="font-bold text-indigo-950 flex items-center gap-2 text-base">
+                <span>🎯</span>
+                <span>Today's Learning Goals</span>
+              </h3>
+              <ul class="space-y-2.5 text-sm text-indigo-950">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span>Identify and label key features of the <strong>Cartesian plane</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span>Read and plot ordered pairs <strong>(x, y)</strong> across all four quadrants and on the axes.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span>Describe horizontal/vertical lines and shaded coordinate regions.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-600 font-bold">✓</span>
+                  <span>Recognize <strong>collinear</strong> points and plot a linear rule such as <strong>y = 2x + 1</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 2: WARM-UP & INTERACTIVE VOCABULARY (PDF Page 1)
+     * --------------------------------------------------------------------- */
+    function renderSlide2Vocabulary() {
+      const vocabData = {
+        'Origin': {
+          def: 'The point (0, 0) where the x-axis and y-axis intersect. Usually labeled with the letter O.',
+          svgOpts: { highlightOrigin: true, points: [{ x: 0, y: 0, label: 'Origin (0,0)', color: '#d97706', dx: 10, dy: -10 }] },
+        },
+        'Axis (x-axis, y-axis)': {
+          def: 'The two perpendicular number lines that form the Cartesian plane: the horizontal x-axis and the vertical y-axis.',
+          svgOpts: { highlightAxes: true },
+        },
+        'Point': {
+          def: 'An exact location on the Cartesian plane, represented by a dot and named with a capital letter (e.g., A).',
+          svgOpts: { points: [{ x: 3, y: 2, label: 'Point A', color: '#2563eb' }] },
+        },
+        'Coordinates': {
+          def: 'An ordered pair of numbers (x, y) giving the horizontal position (x-coordinate) and vertical position (y-coordinate) of a point.',
+          svgOpts: {
+            dashedGuides: [{ x: 3, y: 2 }],
+            points: [{ x: 3, y: 2, label: '(3, 2)', color: '#4f46e5' }],
+          },
+        },
+        'Quadrant': {
+          def: 'One of the four regions created when the x-axis and y-axis divide the Cartesian plane (numbered 1st to 4th anti-clockwise).',
+          svgOpts: {
+            showQuadLabels: true,
+            regions: [{ x1: 0, y1: 0, x2: 5, y2: 5, fill: '#4f46e5', opacity: 0.14 }],
+          },
+        },
+        'Horizontal line': {
+          def: 'A flat line running left-to-right, parallel to the x-axis. Every point on it has the same y-coordinate (e.g., y = 3).',
+          svgOpts: {
+            lines: [{ x1: -5, y1: 3, x2: 5, y2: 3, color: '#0d9488', width: 3.5, arrows: true, label: 'y = 3' }],
+          },
+        },
+        'Vertical line': {
+          def: 'An upright line running up-and-down, parallel to the y-axis. Every point on it has the same x-coordinate (e.g., x = -2).',
+          svgOpts: {
+            lines: [{ x1: -2, y1: -5, x2: -2, y2: 5, color: '#e11d48', width: 3.5, arrows: true, label: 'x = -2' }],
+          },
+        },
+        'Collinear': {
+          def: 'Points that lie together on the exact same straight line.',
+          svgOpts: {
+            lines: [{ x1: -4, y1: -4, x2: 4, y2: 4, color: '#9333ea', width: 2.5, dash: '6,4', arrows: true }],
+            points: [
+              { x: -3, y: -3, label: '(-3,-3)', color: '#9333ea', dx: 8, dy: 4 },
+              { x: 0, y: 0, label: '(0,0)', color: '#9333ea', dx: 8, dy: 4 },
+              { x: 3, y: 3, label: '(3,3)', color: '#9333ea', dx: -48, dy: -10 },
+            ],
+          },
+        },
+      };
+
+      const active = vocabData[state.selectedVocab];
+      const svgHTML = buildCartesianSVG({
+        minX: -5,
+        maxX: 5,
+        minY: -5,
+        maxY: 5,
+        size: 360,
+        ...active.svgOpts,
+      });
+
+      const buttonsHTML = Object.keys(vocabData)
+        .map((term) => {
+          const isSelected = term === state.selectedVocab;
+          return `
+            <button
+              type="button"
+              onclick="state.selectedVocab='${term}'; renderSlide();"
+              class="text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center justify-between ${
+                isSelected
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
+              }"
+            >
+              <span>• ${term}</span>
+              ${isSelected ? '<span class="text-xs bg-indigo-500 px-2 py-0.5 rounded-md">Viewing</span>' : ''}
+            </button>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Warm-Up Activity</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Cartesian Plane & Vocabulary</h2>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3 py-2 rounded-xl max-w-md">
+              <strong>📓 Notebook Task:</strong> Draw a 4-quadrant grid in your notebook and label all 8 vocabulary words below.
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- Left: Interactive Vocabulary Buttons & Definition -->
+            <div class="lg:col-span-7 space-y-4">
+              <p class="text-sm text-slate-600">
+                Click each vocabulary word to see where it appears on the graph and read its definition:
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${buttonsHTML}
+              </div>
+
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-1">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Definition: ${state.selectedVocab}</div>
+                <p class="text-sm sm:text-base text-slate-800 font-medium">${active.def}</p>
+              </div>
+            </div>
+
+            <!-- Right: Live Visual Graph -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[360px]">
+                ${svgHTML}
+              </div>
+              <p class="text-xs text-slate-500 mt-2 text-center">Interactive Cartesian Plane Preview</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 3: PLOTTING POINTS (x, y) (PDF Page 3)
+     * --------------------------------------------------------------------- */
+    function renderSlide3PlottingPoints() {
+      const presets = {
+        A: { x: 3, y: 4, color: '#2563eb', desc: 'Start at O(0,0) → move 3 units right along x → move 4 units up.' },
+        B: { x: 5, y: -2, color: '#e11d48', desc: 'Start at O(0,0) → move 5 units right along x → move 2 units down.' },
+        C: { x: -4, y: 1, color: '#0d9488', desc: 'Start at O(0,0) → move 4 units left along x → move 1 unit up.' },
+      };
+
+      const pts = [
+        { x: 3, y: 4, label: 'A(3,4)', color: '#2563eb' },
+        { x: 5, y: -2, label: 'B(5,-2)', color: '#e11d48', dx: -52, dy: 16 },
+        { x: -4, y: 1, label: 'C(-4,1)', color: '#0d9488' },
+      ];
+
+      let guides = [];
+      let bannerText = '';
+
+      if (state.s3ShowCustom) {
+        const cx = Number(state.s3CustomX);
+        const cy = Number(state.s3CustomY);
+        pts.push({ x: cx, y: cy, label: `P(${cx},${cy})`, color: '#9333ea', r: 6.5 });
+        guides = [{ x: cx, y: cy, color: '#9333ea' }];
+        const horiz = cx === 0 ? 'stay at x = 0' : cx > 0 ? `move ${cx} right` : `move ${Math.abs(cx)} left`;
+        const vert = cy === 0 ? 'stay at y = 0' : cy > 0 ? `move ${cy} up` : `move ${Math.abs(cy)} down`;
+        bannerText = `Custom Point P(${cx}, ${cy}): Start at O(0,0) → ${horiz} → ${vert}.`;
+      } else {
+        const p = presets[state.s3ActivePoint];
+        guides = [{ x: p.x, y: p.y, color: p.color }];
+        bannerText = `Point ${state.s3ActivePoint}(${p.x}, ${p.y}): ${p.desc}`;
+      }
+
+      const svgHTML = buildCartesianSVG({
+        minX: -5,
+        maxX: 5,
+        minY: -5,
+        maxY: 5,
+        size: 370,
+        points: pts,
+        dashedGuides: guides,
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Core Concept</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Plotting Points: <span class="font-mono text-indigo-600">(x, y)</span></h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                <p class="text-sm text-slate-700 leading-relaxed">
+                  Every point is written as an ordered pair <strong class="font-mono text-indigo-700">(x, y)</strong>:
+                </p>
+                <ul class="text-sm text-slate-700 space-y-1.5 pl-1">
+                  <li><span class="inline-block w-3 h-3 rounded-full bg-indigo-600 mr-1.5"></span><strong>x-coordinate (first number):</strong> Move horizontally left (–) or right (+) from the Origin.</li>
+                  <li><span class="inline-block w-3 h-3 rounded-full bg-teal-600 mr-1.5"></span><strong>y-coordinate (second number):</strong> Move vertically down (–) or up (+).</li>
+                </ul>
+              </div>
+
+              <!-- Example Points Selector -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Click an Example Point to Trace Its Path:</div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  ${['A', 'B', 'C']
+                    .map((k) => {
+                      const active = !state.s3ShowCustom && state.s3ActivePoint === k;
+                      return `
+                        <button
+                          type="button"
+                          onclick="state.s3ShowCustom=false; state.s3ActivePoint='${k}'; renderSlide();"
+                          class="py-2.5 px-3 rounded-xl font-mono font-bold text-sm border transition ${
+                            active
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                              : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+                          }"
+                        >
+                          ${k}(${presets[k].x}, ${presets[k].y})
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+
+              <!-- Interactive Custom Point Explorer -->
+              <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-4 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-purple-800">Try Your Own Coordinates:</div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                    <span>x =</span>
+                    <input
+                      type="number"
+                      min="-5"
+                      max="5"
+                      value="${state.s3CustomX}"
+                      onchange="state.s3CustomX = Math.max(-5, Math.min(5, Number(this.value))); state.s3ShowCustom = true; renderSlide();"
+                      class="w-16 px-2.5 py-1.5 rounded-lg border border-purple-300 font-mono text-center bg-white"
+                    />
+                  </label>
+                  <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                    <span>y =</span>
+                    <input
+                      type="number"
+                      min="-5"
+                      max="5"
+                      value="${state.s3CustomY}"
+                      onchange="state.s3CustomY = Math.max(-5, Math.min(5, Number(this.value))); state.s3ShowCustom = true; renderSlide();"
+                      class="w-16 px-2.5 py-1.5 rounded-lg border border-purple-300 font-mono text-center bg-white"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onclick="state.s3ShowCustom = true; renderSlide();"
+                    class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition"
+                  >
+                    Plot Point
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm font-medium text-emerald-950">
+                ${bannerText}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col items-center">
+              <div class="w-full max-w-[370px]">
+                ${svgHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 4: QUADRANTS (PDF Page 4)
+     * --------------------------------------------------------------------- */
+    function renderSlide4Quadrants() {
+      const quadInfo = {
+        1: {
+          title: '1st Quadrant (Quadrant I)',
+          signs: '(+ , +)',
+          rule: 'Positive x-coordinate (right of y-axis) AND Positive y-coordinate (above x-axis).',
+          example: '(4, 3)',
+          reg: { x1: 0, y1: 0, x2: 5, y2: 5, fill: '#10b981', opacity: 0.25 },
+          pt: { x: 4, y: 3, label: '(4, 3)', color: '#059669' },
+        },
+        2: {
+          title: '2nd Quadrant (Quadrant II)',
+          signs: '(– , +)',
+          rule: 'Negative x-coordinate (left of y-axis) AND Positive y-coordinate (above x-axis).',
+          example: '(-3, 4)',
+          reg: { x1: -5, y1: 0, x2: 0, y2: 5, fill: '#3b82f6', opacity: 0.25 },
+          pt: { x: -3, y: 4, label: '(-3, 4)', color: '#2563eb' },
+        },
+        3: {
+          title: '3rd Quadrant (Quadrant III)',
+          signs: '(– , –)',
+          rule: 'Negative x-coordinate (left of y-axis) AND Negative y-coordinate (below x-axis).',
+          example: '(-4, -2)',
+          reg: { x1: -5, y1: -5, x2: 0, y2: 0, fill: '#f59e0b', opacity: 0.25 },
+          pt: { x: -4, y: -2, label: '(-4, -2)', color: '#d97706' },
+        },
+        4: {
+          title: '4th Quadrant (Quadrant IV)',
+          signs: '(+ , –)',
+          rule: 'Positive x-coordinate (right of y-axis) AND Negative y-coordinate (below x-axis).',
+          example: '(3, -4)',
+          reg: { x1: 0, y1: -5, x2: 5, y2: 0, fill: '#f43f5e', opacity: 0.25 },
+          pt: { x: 3, y: -4, label: '(3, -4)', color: '#e11d48' },
+        },
+      };
+
+      const q = quadInfo[state.s4SelectedQuad];
+      const svgHTML = buildCartesianSVG({
+        minX: -5,
+        maxX: 5,
+        minY: -5,
+        maxY: 5,
+        size: 365,
+        regions: [q.reg],
+        points: [q.pt],
+        showQuadLabels: true,
+        quadrantClick: true,
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Core Concept</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Quadrants of the Cartesian Plane</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 space-y-4">
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                The <strong>x-axis</strong> and <strong>y-axis</strong> divide the Cartesian plane into four regions called <strong>quadrants</strong>. They are numbered in an <strong>anti-clockwise</strong> direction starting from the top-right:
+              </p>
+
+              <!-- 2x2 Quadrant Selector Buttons -->
+              <div class="grid grid-cols-2 gap-2.5">
+                ${[2, 1, 3, 4]
+                  .map((num) => {
+                    const active = state.s4SelectedQuad === num;
+                    return `
+                      <button
+                        type="button"
+                        onclick="state.s4SelectedQuad=${num}; renderSlide();"
+                        class="p-3 rounded-xl border text-left transition ${
+                          active
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                            : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                        }"
+                      >
+                        <div class="text-xs font-bold uppercase ${active ? 'text-indigo-300' : 'text-slate-500'}">Quadrant ${num}</div>
+                        <div class="font-mono font-bold text-base mt-0.5">${quadInfo[num].signs}</div>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+
+              <!-- Selected Quadrant Card -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">${q.title}</span>
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800">Example: ${q.example}</span>
+                </div>
+                <p class="text-sm text-slate-700">${q.rule}</p>
+              </div>
+
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
+                <strong>Important Note:</strong> If a point lies directly <em>on</em> the x-axis (like <span class="font-mono">(-4, 0)</span>) or <em>on</em> the y-axis (like <span class="font-mono">(0, 3)</span>), it is <strong>not</strong> in any quadrant!
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col items-center">
+              <div class="w-full max-w-[365px]">
+                ${svgHTML}
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Click any quadrant on the graph to explore its sign rule.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 5: CONCEPT CHECK (PDF Page 5)
+     * --------------------------------------------------------------------- */
+    function renderSlide5ConceptCheck() {
+      const regions = [];
+      if (state.s5SelectedQuad === 1) regions.push({ x1: 0, y1: 0, x2: 6, y2: 6, fill: '#ef4444', opacity: 0.25 });
+      if (state.s5SelectedQuad === 2) regions.push({ x1: -6, y1: 0, x2: 0, y2: 6, fill: '#ef4444', opacity: 0.25 });
+      if (state.s5SelectedQuad === 3) regions.push({ x1: -6, y1: -6, x2: 0, y2: 0, fill: '#ef4444', opacity: 0.25 });
+      if (state.s5SelectedQuad === 4) regions.push({ x1: 0, y1: -6, x2: 6, y2: 0, fill: '#10b981', opacity: 0.28 });
+
+      const svgHTML = buildCartesianSVG({
+        minX: -6,
+        maxX: 6,
+        minY: -6,
+        maxY: 6,
+        size: 365,
+        regions,
+        showQuadLabels: true,
+        quadrantClick: true,
+      });
+
+      let feedbackHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-600">
+          👆 <strong>Click on the graph</strong> (or choose a button below) to shade the region where <span class="font-mono font-bold text-slate-900">x &gt; 0</span> and <span class="font-mono font-bold text-slate-900">y &lt; 0</span>.
+        </div>
+      `;
+
+      if (state.s5SelectedQuad === 4) {
+        feedbackHTML = `
+          <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-sm text-emerald-950 space-y-1">
+            <div class="font-bold text-emerald-800 flex items-center gap-1.5"><span>✅</span><span>Correct! That is the 4th Quadrant.</span></div>
+            <p>Points with a <strong>positive x-coordinate</strong> lie to the <em>right</em> of the y-axis, and points with a <strong>negative y-coordinate</strong> lie <em>below</em> the x-axis.</p>
+          </div>
+        `;
+      } else if (state.s5SelectedQuad !== null) {
+        const hints = {
+          1: 'In the 1st Quadrant, x is positive (+), but y is also positive (+). We want negative y!',
+          2: 'In the 2nd Quadrant, x is negative (–) and y is positive (+). We want positive x and negative y.',
+          3: 'In the 3rd Quadrant, y is negative (–), but x is also negative (–). We want positive x!',
+        };
+        feedbackHTML = `
+          <div class="bg-rose-50 border border-rose-300 rounded-xl p-4 text-sm text-rose-950 space-y-1">
+            <div class="font-bold text-rose-800">❌ Not quite — you selected Quadrant ${state.s5SelectedQuad}.</div>
+            <p>${hints[state.s5SelectedQuad]}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Quick Self-Check</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Identifying Coordinate Regions</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-5">
+                <p class="text-base sm:text-lg font-bold text-slate-900">
+                  "On a Cartesian plane, show all the points with a <span class="text-indigo-700 underline">positive x-coordinate</span> and a <span class="text-rose-700 underline">negative y-coordinate</span>."
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                ${[1, 2, 3, 4]
+                  .map(
+                    (q) => `
+                  <button
+                    type="button"
+                    onclick="handleQuadrantClick(${q})"
+                    class="py-3 px-4 rounded-xl font-semibold text-sm border transition ${
+                      state.s5SelectedQuad === q
+                        ? q === 4
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-rose-600 text-white border-rose-600'
+                        : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+                    }"
+                  >
+                    Quadrant ${q}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              ${feedbackHTML}
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col items-center">
+              <div class="w-full max-w-[365px]">
+                ${svgHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 6: EXERCISE 12A Q1 (PDF Pages 6 & 8)
+     * --------------------------------------------------------------------- */
+    function renderSlide6Ex12AQ1() {
+      const answers = {
+        J: { x: 4, y: 3, q: '1st' },
+        K: { x: -2, y: -3, q: '3rd' },
+        L: { x: -4, y: 2, q: '2nd' },
+        M: { x: 3, y: -1, q: '4th' },
+        N: { x: 0, y: 3, q: 'y-axis' },
+      };
+
+      const svgHTML = buildCartesianSVG({
+        minX: -5,
+        maxX: 5,
+        minY: -4,
+        maxY: 4,
+        size: 350,
+        points: [
+          { x: 4, y: 3, label: 'J', color: '#0284c7', dx: 8, dy: -6 },
+          { x: -2, y: -3, label: 'K', color: '#0284c7', dx: -18, dy: 14 },
+          { x: -4, y: 2, label: 'L', color: '#0284c7', dx: 8, dy: -6 },
+          { x: 3, y: -1, label: 'M', color: '#0284c7', dx: 8, dy: 12 },
+          { x: 0, y: 3, label: 'N', color: '#0284c7', dx: 9, dy: 4 },
+        ],
+      });
+
+      const rowsHTML = Object.keys(answers)
+        .map((pt) => {
+          const ans = answers[pt];
+          const inp = state.s6Inputs[pt];
+          const valX = state.s6Revealed ? ans.x : inp.x;
+          const valY = state.s6Revealed ? ans.y : inp.y;
+          const valQ = state.s6Revealed ? ans.q : inp.q;
+
+          let rowStatus = '';
+          if (state.s6Revealed) {
+            rowStatus = '<span class="text-xs font-bold text-indigo-700">Solution</span>';
+          } else if (state.s6Checked) {
+            const xOk = Number(inp.x) === ans.x && inp.x !== '';
+            const yOk = Number(inp.y) === ans.y && inp.y !== '';
+            const qOk = inp.q === ans.q;
+            rowStatus =
+              xOk && yOk && qOk
+                ? '<span class="text-xs font-bold text-emerald-600">✅ Correct</span>'
+                : '<span class="text-xs font-bold text-rose-600">❌ Check</span>';
+          }
+
+          return `
+            <tr class="border-b border-slate-200">
+              <td class="py-2 px-2 font-mono font-bold text-indigo-700 text-base">${pt}</td>
+              <td class="py-2 px-2">
+                <div class="inline-flex items-center gap-1 font-mono text-sm">
+                  <span>(</span>
+                  <input
+                    type="number"
+                    aria-label="${pt} x-coordinate"
+                    value="${valX}"
+                    oninput="state.s6Inputs['${pt}'].x = this.value; state.s6Checked = false;"
+                    class="w-12 px-1.5 py-1 border border-slate-300 rounded text-center bg-white"
+                  />
+                  <span>,</span>
+                  <input
+                    type="number"
+                    aria-label="${pt} y-coordinate"
+                    value="${valY}"
+                    oninput="state.s6Inputs['${pt}'].y = this.value; state.s6Checked = false;"
+                    class="w-12 px-1.5 py-1 border border-slate-300 rounded text-center bg-white"
+                  />
+                  <span>)</span>
+                </div>
+              </td>
+              <td class="py-2 px-2">
+                <select
+                  aria-label="${pt} quadrant"
+                  onchange="state.s6Inputs['${pt}'].q = this.value; state.s6Checked = false;"
+                  class="w-full px-2 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white"
+                >
+                  <option value="" ${valQ === '' ? 'selected' : ''}>Select location...</option>
+                  <option value="1st" ${valQ === '1st' ? 'selected' : ''}>1st Quadrant</option>
+                  <option value="2nd" ${valQ === '2nd' ? 'selected' : ''}>2nd Quadrant</option>
+                  <option value="3rd" ${valQ === '3rd' ? 'selected' : ''}>3rd Quadrant</option>
+                  <option value="4th" ${valQ === '4th' ? 'selected' : ''}>4th Quadrant</option>
+                  <option value="x-axis" ${valQ === 'x-axis' ? 'selected' : ''}>None (on x-axis)</option>
+                  <option value="y-axis" ${valQ === 'y-axis' ? 'selected' : ''}>None (on y-axis)</option>
+                </select>
+              </td>
+              <td class="py-2 px-2 text-right">${rowStatus}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 12A — Page 257 (Question 1)</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">State Coordinates & Quadrants</h2>
+            </div>
+            <span class="text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-medium">
+              📓 Record your answers in your notebook too!
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[350px]">
+                ${svgHTML}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+              <p class="text-sm text-slate-600">
+                State the coordinates of points <strong>J, K, L, M</strong> and <strong>N</strong>, and select which quadrant (or axis) each lies in:
+              </p>
+
+              <div class="overflow-x-auto bg-slate-50 rounded-xl border border-slate-200 p-2">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-xs uppercase text-slate-500 border-b border-slate-200">
+                      <th class="py-2 px-2">Point</th>
+                      <th class="py-2 px-2">Coordinates (x, y)</th>
+                      <th class="py-2 px-2">Quadrant / Axis</th>
+                      <th class="py-2 px-2 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHTML}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onclick="state.s6Revealed = false; state.s6Checked = true; renderSlide();"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-sm"
+                >
+                  Check My Answers
+                </button>
+                <button
+                  type="button"
+                  onclick="state.s6Revealed = !state.s6Revealed; renderSlide();"
+                  class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold transition"
+                >
+                  ${state.s6Revealed ? 'Hide Solutions' : 'Reveal Solutions'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 7: EXERCISE 12A Q2 & Q3 (PDF Pages 7 & 8)
+     * --------------------------------------------------------------------- */
+    function renderSlide7Ex12AQ2Q3() {
+      const targets = [
+        { id: 'P', x: 2, y: 1, quad: '1st Quadrant' },
+        { id: 'Q', x: 2, y: -3, quad: '4th Quadrant' },
+        { id: 'R', x: -3, y: -1, quad: '3rd Quadrant' },
+        { id: 'S', x: -2, y: 3, quad: '2nd Quadrant' },
+        { id: 'T', x: -4, y: 0, quad: 'None (negative x-axis)' },
+        { id: 'U', x: 0, y: -1, quad: 'None (negative y-axis)' },
+        { id: 'V', x: -5, y: -3, quad: '3rd Quadrant' },
+        { id: 'W', x: 4, y: -2, quad: '4th Quadrant' },
+      ];
+
+      const plottedArray = Object.keys(state.s7Plotted).map((k) => {
+        const pt = state.s7Plotted[k];
+        return {
+          x: pt.x,
+          y: pt.y,
+          label: k,
+          color: '#0284c7',
+          dx: 7,
+          dy: k === 'U' || k === 'Q' || k === 'R' ? 14 : -7,
+        };
+      });
+
+      const svgHTML = buildCartesianSVG({
+        minX: -6,
+        maxX: 6,
+        minY: -6,
+        maxY: 6,
+        size: 370,
+        points: plottedArray,
+        interactiveId: 'slide7-grid',
+      });
+
+      const feedbackClasses =
+        state.s7FeedbackType === 'success'
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+          : state.s7FeedbackType === 'error'
+          ? 'bg-rose-50 border-rose-300 text-rose-950'
+          : 'bg-indigo-50 border-indigo-200 text-indigo-950';
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 12A — Questions 2 & 3</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Plot Points & Identify Their Quadrants</h2>
+            </div>
+            <div class="text-xs font-mono bg-slate-100 px-3 py-1.5 rounded-lg text-slate-700">
+              Plotted: <strong>${Object.keys(state.s7Plotted).length} / 8</strong>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Interactive Grid -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[370px]">
+                ${svgHTML}
+              </div>
+              <p class="text-xs text-slate-500 mt-2 text-center">Click any grid intersection to plot the selected point.</p>
+            </div>
+
+            <!-- Right: Point Buttons & Quadrant Summary -->
+            <div class="lg:col-span-7 space-y-4">
+              <p class="text-sm text-slate-700">
+                <strong>Question 2:</strong> Select each point below and click its exact coordinates on the grid:
+              </p>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${targets
+                  .map((t) => {
+                    const isDone = Boolean(state.s7Plotted[t.id]);
+                    const isSelected = state.s7Target === t.id;
+                    return `
+                      <button
+                        type="button"
+                        onclick="state.s7Target='${t.id}'; state.s7Feedback='Now click (${t.x}, ${t.y}) on the grid for point ${t.id}.'; state.s7FeedbackType='neutral'; renderSlide();"
+                        class="py-2 px-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold border transition flex items-center justify-between ${
+                          isDone
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+                            : isSelected
+                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                            : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'
+                        }"
+                      >
+                        <span>${t.id}(${t.x},${t.y})</span>
+                        <span>${isDone ? '✓' : ''}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+
+              <div class="border rounded-xl p-3.5 text-sm font-medium ${feedbackClasses}">
+                ${state.s7Feedback}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="plotAllSlide7Targets()"
+                  class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold transition"
+                >
+                  Plot All Points (Answer Key)
+                </button>
+                <button
+                  type="button"
+                  onclick="state.s7Plotted={}; state.s7Target='P'; state.s7Feedback='Grid cleared! Select a point to plot.'; state.s7FeedbackType='neutral'; renderSlide();"
+                  class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition"
+                >
+                  Reset Grid
+                </button>
+                <button
+                  type="button"
+                  onclick="state.s7ShowQuads = !state.s7ShowQuads; renderSlide();"
+                  class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-semibold transition"
+                >
+                  ${state.s7ShowQuads ? 'Hide Question 3 Answers' : 'Check Question 3 (Quadrants)'}
+                </button>
+              </div>
+
+              ${
+                state.s7ShowQuads
+                  ? `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Question 3 — Quadrant Answers:</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-800">
+                    ${targets
+                      .map(
+                        (t) =>
+                          `<div><strong class="font-mono text-indigo-700">${t.id}(${t.x}, ${t.y}):</strong> ${t.quad}</div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 8: EXERCISE 12A Q4 (PDF Pages 9 & 10)
+     * --------------------------------------------------------------------- */
+    function renderSlide8Ex12AQ4() {
+      const parts = {
+        a: {
+          prompt: 'x-coordinate equal to -2',
+          type: 'Vertical Line (x = -2)',
+          explanation: 'Every point on this vertical line has x = -2, such as (-2, -4), (-2, 0), and (-2, 5).',
+          lines: [{ x1: -2, y1: -6, x2: -2, y2: 6, color: '#4f46e5', width: 4, arrows: true, label: 'x = -2' }],
+          regions: [],
+        },
+        b: {
+          prompt: 'y-coordinate equal to -3',
+          type: 'Horizontal Line (y = -3)',
+          explanation: 'Every point on this horizontal line has y = -3, such as (-4, -3), (0, -3), and (5, -3).',
+          lines: [{ x1: -6, y1: -3, x2: 6, y2: -3, color: '#0d9488', width: 4, arrows: true, label: 'y = -3' }],
+          regions: [],
+        },
+        c: {
+          prompt: 'x-coordinate equal to 0',
+          type: 'Vertical Line on the y-axis (x = 0)',
+          explanation: 'Points with x = 0 lie directly on the y-axis, such as (0, -3), (0, 0), and (0, 4).',
+          lines: [{ x1: 0, y1: -6, x2: 0, y2: 6, color: '#e11d48', width: 4.5, arrows: true, label: 'x = 0' }],
+          regions: [],
+        },
+        d: {
+          prompt: 'y-coordinate equal to 0',
+          type: 'Horizontal Line on the x-axis (y = 0)',
+          explanation: 'Points with y = 0 lie directly on the x-axis, such as (-5, 0), (0, 0), and (3, 0).',
+          lines: [{ x1: -6, y1: 0, x2: 6, y2: 0, color: '#e11d48', width: 4.5, arrows: true, label: 'y = 0' }],
+          regions: [],
+        },
+        e: {
+          prompt: 'negative x-coordinate (x < 0)',
+          type: 'Left Half-Plane (Quadrants 2 & 3)',
+          explanation: 'All points to the left of the y-axis have a negative x-coordinate.',
+          lines: [],
+          regions: [{ x1: -6, y1: -6, x2: 0, y2: 6, fill: '#f43f5e', opacity: 0.25 }],
+        },
+        f: {
+          prompt: 'positive y-coordinate (y > 0)',
+          type: 'Upper Half-Plane (Quadrants 1 & 2)',
+          explanation: 'All points above the x-axis have a positive y-coordinate.',
+          lines: [],
+          regions: [{ x1: -6, y1: 0, x2: 6, y2: 6, fill: '#f43f5e', opacity: 0.25 }],
+        },
+        g: {
+          prompt: 'negative x and y-coordinates (x < 0, y < 0)',
+          type: '3rd Quadrant',
+          explanation: 'Points that are both left of the y-axis and below the x-axis lie in the 3rd Quadrant.',
+          lines: [],
+          regions: [{ x1: -6, y1: -6, x2: 0, y2: 0, fill: '#f43f5e', opacity: 0.28 }],
+        },
+        h: {
+          prompt: 'positive x and negative y-coordinates (x > 0, y < 0)',
+          type: '4th Quadrant',
+          explanation: 'Points that are right of the y-axis and below the x-axis lie in the 4th Quadrant.',
+          lines: [],
+          regions: [{ x1: 0, y1: -6, x2: 6, y2: 0, fill: '#f43f5e', opacity: 0.28 }],
+        },
+      };
+
+      const current = parts[state.s8Part];
+      const isRevealed = Boolean(state.s8RevealedParts[state.s8Part]);
+
+      const svgHTML = buildCartesianSVG({
+        minX: -6,
+        maxX: 6,
+        minY: -6,
+        maxY: 6,
+        size: 365,
+        lines: isRevealed ? current.lines : [],
+        regions: isRevealed ? current.regions : [],
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 12A — Question 4</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Showing Lines & Regions on Axes</h2>
+            </div>
+            <span class="text-xs bg-amber-50 border border-amber-200 text-amber-900 px-3 py-1.5 rounded-lg">
+              📓 Sketch each graph (a–h) in your notebook first, then reveal to check!
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <p class="text-sm text-slate-700 font-medium">
+                Select a part (a–h): <em>"On different sets of axes show all points with:"</em>
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${Object.keys(parts)
+                  .map((k) => {
+                    const active = state.s8Part === k;
+                    const done = state.s8RevealedParts[k];
+                    return `
+                      <button
+                        type="button"
+                        onclick="state.s8Part='${k}'; renderSlide();"
+                        class="text-left p-2.5 rounded-xl border text-xs sm:text-sm transition flex items-center justify-between gap-2 ${
+                          active
+                            ? 'bg-indigo-600 text-white border-indigo-600 font-semibold shadow-sm'
+                            : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                        }"
+                      >
+                        <span><strong class="font-mono uppercase">${k})</strong> ${parts[k].prompt}</span>
+                        ${done ? '<span class="text-xs">👁️</span>' : ''}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-sm font-bold text-slate-900">
+                    Part (${state.s8Part}): <span class="text-indigo-700">${current.prompt}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="state.s8RevealedParts['${state.s8Part}'] = !state.s8RevealedParts['${state.s8Part}']; renderSlide();"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm ${
+                      isRevealed
+                        ? 'bg-slate-200 hover:bg-slate-300 text-slate-800'
+                        : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    }"
+                  >
+                    ${isRevealed ? 'Hide Graph Answer' : 'Reveal Graph Answer'}
+                  </button>
+                </div>
+
+                ${
+                  isRevealed
+                    ? `
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-sm text-emerald-950 space-y-1">
+                    <div class="font-bold">Shape: ${current.type}</div>
+                    <p>${current.explanation}</p>
+                  </div>
+                `
+                    : `
+                  <p class="text-xs text-slate-500">
+                    Think: Is this a single straight line (horizontal or vertical) or an entire shaded region? Click <strong>Reveal Graph Answer</strong> when ready.
+                  </p>
+                `
+                }
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[365px]">
+                ${svgHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 9: EXERCISE 12A Q5 (PDF Pages 11 & 12)
+     * --------------------------------------------------------------------- */
+    function renderSlide9Ex12AQ5() {
+      const sets = {
+        a: {
+          title: 'Set (a): {(0, 0), (1, -1), (2, -2), (3, -3), (4, -4)}',
+          pts: [
+            { x: 0, y: 0, label: '(0,0)', color: '#0284c7', dx: 6, dy: -6 },
+            { x: 1, y: -1, label: '(1,-1)', color: '#0284c7', dx: 6, dy: -6 },
+            { x: 2, y: -2, label: '(2,-2)', color: '#0284c7', dx: 6, dy: -6 },
+            { x: 3, y: -3, label: '(3,-3)', color: '#0284c7', dx: 6, dy: -6 },
+            { x: 4, y: -4, label: '(4,-4)', color: '#0284c7', dx: 6, dy: -6 },
+          ],
+          line: { x1: -2, y1: 2, x2: 5, y2: -5, color: '#4f46e5', width: 2.5, dash: '6,4', arrows: true, label: 'x + y = 0' },
+          correctRule: 'E',
+          ruleExplanation: 'Rule E (x + y = 0) fits! Check: 0+0=0, 1+(-1)=0, 2+(-2)=0, 3+(-3)=0, 4+(-4)=0.',
+        },
+        b: {
+          title: 'Set (b): {(-2, 3), (-1, 1), (0, -1), (1, -3), (2, -5)}',
+          pts: [
+            { x: -2, y: 3, label: '(-2,3)', color: '#0d9488', dx: 7, dy: -4 },
+            { x: -1, y: 1, label: '(-1,1)', color: '#0d9488', dx: 7, dy: -4 },
+            { x: 0, y: -1, label: '(0,-1)', color: '#0d9488', dx: 7, dy: -4 },
+            { x: 1, y: -3, label: '(1,-3)', color: '#0d9488', dx: 7, dy: -4 },
+            { x: 2, y: -5, label: '(2,-5)', color: '#0d9488', dx: 7, dy: -4 },
+          ],
+          line: { x1: -3, y1: 5, x2: 2.5, y2: -6, color: '#0d9488', width: 2.5, dash: '6,4', arrows: true, label: 'y = -2x - 1' },
+          correctRule: 'D',
+          ruleExplanation: 'Rule D (y = -2x - 1) fits! Check: when x = -2, y = -2(-2) - 1 = 3; when x = 1, y = -2(1) - 1 = -3.',
+        },
+      };
+
+      const rulesList = [
+        { key: 'A', eq: 'y = 2x + 1' },
+        { key: 'B', eq: 'y = 2x - 1' },
+        { key: 'C', eq: 'y = x' },
+        { key: 'D', eq: 'y = -2x - 1' },
+        { key: 'E', eq: 'x + y = 0' },
+      ];
+
+      const isA = state.s9Set === 'a';
+      const cur = sets[state.s9Set];
+      const plotted = isA ? state.s9PlottedA : state.s9PlottedB;
+      const showLine = isA ? state.s9LineA : state.s9LineB;
+      const chosenRule = isA ? state.s9RuleA : state.s9RuleB;
+
+      const svgHTML = buildCartesianSVG({
+        minX: -5,
+        maxX: 5,
+        minY: -6,
+        maxY: 5,
+        size: 365,
+        points: plotted ? cur.pts : [],
+        lines: showLine ? [cur.line] : [],
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Exercise 12A — Question 5</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Collinear Points & Algebraic Rules</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[365px]">
+                ${svgHTML}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Set Tabs -->
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  onclick="state.s9Set='a'; renderSlide();"
+                  class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm border transition ${
+                    isA ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'
+                  }"
+                >
+                  Part 5(a)
+                </button>
+                <button
+                  type="button"
+                  onclick="state.s9Set='b'; renderSlide();"
+                  class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm border transition ${
+                    !isA ? 'bg-teal-600 text-white border-teal-600' : 'bg-white text-slate-700 border-slate-300'
+                  }"
+                >
+                  Part 5(b)
+                </button>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-mono text-xs sm:text-sm font-bold text-slate-800">
+                ${cur.title}
+              </div>
+
+              <!-- Step 1 & 2 Controls -->
+              <div class="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onclick="if(state.s9Set==='a'){state.s9PlottedA=true;}else{state.s9PlottedB=true;} renderSlide();"
+                  class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition"
+                >
+                  1. Plot Set of Points
+                </button>
+                <button
+                  type="button"
+                  onclick="if(state.s9Set==='a'){state.s9PlottedA=true; state.s9LineA=!state.s9LineA;}else{state.s9PlottedB=true; state.s9LineB=!state.s9LineB;} renderSlide();"
+                  class="px-4 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 text-xs sm:text-sm font-semibold transition"
+                >
+                  2. ${showLine ? 'Hide Line' : 'Connect Points (Test Collinearity)'}
+                </button>
+              </div>
+
+              ${
+                showLine
+                  ? `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs sm:text-sm text-emerald-950">
+                  <strong>i) Are the points collinear? Yes!</strong> All 5 points lie on a single straight line.
+                </div>
+              `
+                  : ''
+              }
+
+              <!-- Step 3: Equation Matching -->
+              <div class="space-y-2">
+                <div class="text-xs sm:text-sm font-bold text-slate-800">
+                  ii) Which algebraic rule fits this set of points?
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  ${rulesList
+                    .map(
+                      (r) => `
+                    <button
+                      type="button"
+                      onclick="if(state.s9Set==='a'){state.s9RuleA='${r.key}';}else{state.s9RuleB='${r.key}';} renderSlide();"
+                      class="py-2 px-3 rounded-xl font-mono text-xs sm:text-sm font-bold border transition ${
+                        chosenRule === r.key
+                          ? r.key === cur.correctRule
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-rose-600 text-white border-rose-600'
+                          : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+                      }"
+                    >
+                      ${r.key}: ${r.eq}
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+
+                ${
+                  chosenRule
+                    ? chosenRule === cur.correctRule
+                      ? `<div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs sm:text-sm text-emerald-950 font-medium">✅ ${cur.ruleExplanation}</div>`
+                      : `<div class="bg-rose-50 border border-rose-300 rounded-xl p-3 text-xs sm:text-sm text-rose-950 font-medium">❌ Test one of the points (like x = 1) in that formula to see if it gives the matching y-value!</div>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 10: PLOTTING A LINE FROM AN EQUATION: y = 2x + 1 (PDF Page 13)
+     * --------------------------------------------------------------------- */
+    function renderSlide10PlotLine() {
+      const xVals = [-3, -2, -1, 0, 1, 2];
+      const validPoints = [];
+
+      xVals.forEach((x) => {
+        const raw = state.s10Table[String(x)];
+        if (raw !== '' && Number(raw) === 2 * x + 1) {
+          validPoints.push({
+            x,
+            y: 2 * x + 1,
+            label: `(${x},${2 * x + 1})`,
+            color: '#4f46e5',
+            dx: 7,
+            dy: 4,
+          });
+        }
+      });
+
+      const svgHTML = buildCartesianSVG({
+        minX: -6,
+        maxX: 6,
+        minY: -6,
+        maxY: 6,
+        size: 370,
+        points: validPoints,
+        lines: state.s10ShowLine
+          ? [{ x1: -3.5, y1: -6, x2: 2.5, y2: 6, color: '#4f46e5', width: 3.5, arrows: true, label: 'y = 2x + 1' }]
+          : [],
+      });
+
+      const tableCells = xVals
+        .map((x) => {
+          const expected = 2 * x + 1;
+          const val = state.s10Table[String(x)];
+          const isCorrect = val !== '' && Number(val) === expected;
+          const isWrong = val !== '' && Number(val) !== expected;
+
+          return `
+            <td class="p-1.5 text-center border border-slate-300">
+              <input
+                type="number"
+                aria-label="y when x is ${x}"
+                value="${val}"
+                placeholder="?"
+                oninput="state.s10Table['${x}'] = this.value; renderSlide();"
+                class="w-12 sm:w-14 py-1.5 text-center font-mono font-bold text-sm rounded-lg border focus:outline-none focus:ring-2 ${
+                  isCorrect
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-900 focus:ring-emerald-400'
+                    : isWrong
+                    ? 'bg-rose-50 border-rose-500 text-rose-900 focus:ring-rose-400'
+                    : 'bg-white border-slate-300 text-slate-900 focus:ring-indigo-400'
+                }"
+              />
+            </td>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Putting It Together</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">
+              Plot the Line: <span class="font-mono text-indigo-600">y = 2x + 1</span>
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-sm text-slate-700">
+                <p>
+                  <strong>Step 1:</strong> Complete the table of values by substituting each <span class="font-mono font-bold">x</span> into <span class="font-mono font-bold text-indigo-700">y = 2x + 1</span>. Correct points will automatically appear on the grid!
+                </p>
+                <p class="text-xs text-slate-500">
+                  Example: When <span class="font-mono">x = 1</span>, <span class="font-mono">y = 2(1) + 1 = 3</span> → Point <span class="font-mono">(1, 3)</span>.
+                </p>
+              </div>
+
+              <!-- Table of Values -->
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse bg-white rounded-xl overflow-hidden shadow-sm">
+                  <thead>
+                    <tr class="bg-slate-800 text-white font-mono text-sm">
+                      <th class="p-2 border border-slate-700 text-left">x</th>
+                      ${xVals.map((x) => `<th class="p-2 border border-slate-700 text-center">${x}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="p-2 border border-slate-300 font-mono font-bold text-indigo-700 bg-indigo-50/60">y = 2x + 1</td>
+                      ${tableCells}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onclick="fillAllSlide10Table()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold transition"
+                >
+                  Auto-Fill Table
+                </button>
+                <button
+                  type="button"
+                  onclick="state.s10ShowLine = !state.s10ShowLine; renderSlide();"
+                  class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm"
+                >
+                  ${state.s10ShowLine ? 'Hide Straight Line' : 'Step 2: Draw Line y = 2x + 1'}
+                </button>
+              </div>
+
+              ${
+                validPoints.length === xVals.length
+                  ? `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs sm:text-sm text-emerald-950 font-medium">
+                  🎉 Great job! All 6 collinear points are plotted. Copy this table and graph into your notebook!
+                </div>
+              `
+                  : ''
+              }
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[370px]">
+                ${svgHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 11: HOMEWORK — PLOTTING COORDINATE LETTERS (PDF Page 14 & Hwk PDF)
+     * --------------------------------------------------------------------- */
+    function renderSlide11Homework() {
+      const hwkData = {
+        a: {
+          title: 'Grid (a): First Quadrant (0 to 10)',
+          minX: 0, maxX: 10, minY: 0, maxY: 10,
+          sequences: [
+            'Sequence 1: (2, 5) → (3, 5) → (3, 9) → (2, 9) → (2, 5)',
+            'Sequence 2: (5, 6) → (5, 5) → (6, 5) → (6, 2) → (7, 2) → (7, 5) → (8, 5) → (8, 6) → (5, 6)',
+          ],
+          polygons: [
+            [[2,5],[3,5],[3,9],[2,9],[2,5]],
+            [[5,6],[5,5],[6,5],[6,2],[7,2],[7,5],[8,5],[8,6],[5,6]],
+          ],
+          hint: 'Reveals the letters I and T.',
+        },
+        b: {
+          title: 'Grid (b): First Quadrant (0 to 10)',
+          minX: 0, maxX: 10, minY: 0, maxY: 10,
+          sequences: [
+            'Sequence 1: (5, 5) → (5, 6) → (3, 6) → (3, 9) → (2, 9) → (2, 5) → (5, 5)',
+            'Sequence 2: (6, 1) → (7, 1) → (7, 4) → (8, 4) → (8, 1) → (9, 1) → (9, 5) → (6, 5) → (6, 1)',
+          ],
+          polygons: [
+            [[5,5],[5,6],[3,6],[3,9],[2,9],[2,5],[5,5]],
+            [[6,1],[7,1],[7,4],[8,4],[8,1],[9,1],[9,5],[6,5],[6,1]],
+          ],
+          hint: 'Reveals the letters L and n.',
+        },
+        c: {
+          title: 'Grid (c): Four Quadrants (-5 to 5)',
+          minX: -5, maxX: 5, minY: -5, maxY: 5,
+          sequences: [
+            'Sequence 1: (2, -2) → (3, -2) → (3, 1) → (4, 1) → (4, 2) → (1, 2) → (1, 1) → (2, 1) → (2, -2)',
+            'Sequence 2: (-4, -1) → (-3, -1) → (-3, 1) → (-1, 1) → (-1, 4) → (-4, 4) → (-4, -1)',
+            'Sequence 3: (-3, 2) → (-2, 2) → (-2, 3) → (-3, 3) → (-3, 2)',
+          ],
+          polygons: [
+            [[2,-2],[3,-2],[3,1],[4,1],[4,2],[1,2],[1,1],[2,1],[2,-2]],
+            [[-4,-1],[-3,-1],[-3,1],[-1,1],[-1,4],[-4,4],[-4,-1]],
+            [[-3,2],[-2,2],[-2,3],[-3,3],[-3,2]],
+          ],
+          hint: 'Reveals the letters T and P.',
+        },
+        d: {
+          title: 'Grid (d): Four Quadrants (-5 to 5)',
+          minX: -5, maxX: 5, minY: -5, maxY: 5,
+          sequences: [
+            'Sequence 1: (-4, -2) → (-1, -2) → (-1, 2) → (-4, 2) → (-4, -2)',
+            'Sequence 2: (-3, -1) → (-2, -1) → (-2, 1) → (-3, 1) → (-3, -1)',
+            'Sequence 3: (1, -3) → (4, -3) → (4, 3) → (1, 3) → (1, 0) → (3, 0) → (3, -2) → (1, -2) → (1, -3)',
+            'Sequence 4: (2, 1) → (3, 1) → (3, 2) → (2, 2) → (2, 1)',
+          ],
+          polygons: [
+            [[-4,-2],[-1,-2],[-1,2],[-4,2],[-4,-2]],
+            [[-3,-1],[-2,-1],[-2,1],[-3,1],[-3,-1]],
+            [[1,-3],[4,-3],[4,3],[1,3],[1,0],[3,0],[3,-2],[1,-2],[1,-3]],
+            [[2,1],[3,1],[3,2],[2,2],[2,1]],
+          ],
+          hint: 'Reveals the letters O and g.',
+        },
+      };
+
+      const cur = hwkData[state.s11Tab];
+      const isShown = state.s11ShowLetters[state.s11Tab];
+
+      const lines = [];
+      const points = [];
+      if (isShown) {
+        cur.polygons.forEach((poly) => {
+          for (let i = 0; i < poly.length - 1; i++) {
+            lines.push({
+              x1: poly[i][0],
+              y1: poly[i][1],
+              x2: poly[i + 1][0],
+              y2: poly[i + 1][1],
+              color: '#4f46e5',
+              width: 3,
+            });
+            points.push({ x: poly[i][0], y: poly[i][1], color: '#4f46e5', r: 3.5 });
+          }
+        });
+      }
+
+      const svgHTML = buildCartesianSVG({
+        minX: cur.minX,
+        maxX: cur.maxX,
+        minY: cur.minY,
+        maxY: cur.maxY,
+        size: 325,
+        lines,
+        points,
+      });
+
+      const wordCorrect = state.s11WordGuess.trim().toUpperCase() === 'PLOTTING';
+
+      return `
+        <div class="space-y-4">
+          <!-- Header & Required Links / Teacher's Desk Notice -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Homework Assignment</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Plotting Coordinate Letters</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href="#homework-worksheet"
+                onclick="event.preventDefault(); openHomeworkModal();"
+                class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-2"
+              >
+                <span>🔗</span>
+                <span>Open / Print Homework Worksheet Link</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Teacher's Desk Callout Banner -->
+          <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-3.5 flex items-start gap-3 text-sm text-amber-950">
+            <span class="text-xl leading-none">📋</span>
+            <div>
+              <strong>Paper Copy Option:</strong> Printed copies of this Homework Worksheet are also waiting on the <strong>teacher's desk</strong>. You may either pick up a paper sheet from the desk or open/print it using the link above!
+            </div>
+          </div>
+
+          <!-- Interactive Digital Homework Preview & Checker -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center pt-1">
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[325px]">
+                ${svgHTML}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3">
+              <div class="flex items-center gap-2">
+                ${['a', 'b', 'c', 'd']
+                  .map(
+                    (tab) => `
+                  <button
+                    type="button"
+                    onclick="state.s11Tab='${tab}'; renderSlide();"
+                    class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm border transition ${
+                      state.s11Tab === tab
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+                    }"
+                  >
+                    Grid (${tab})
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-slate-900">${cur.title}</span>
+                  <button
+                    type="button"
+                    onclick="state.s11ShowLetters['${state.s11Tab}'] = !state.s11ShowLetters['${state.s11Tab}']; renderSlide();"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                      isShown
+                        ? 'bg-slate-200 text-slate-800'
+                        : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    }"
+                  >
+                    ${isShown ? 'Hide Plotted Letters' : 'Check Plotted Letters'}
+                  </button>
+                </div>
+                <div class="space-y-1 font-mono text-xs text-slate-700">
+                  ${cur.sequences.map((s) => `<div>${s}</div>`).join('')}
+                </div>
+                ${isShown ? `<div class="text-xs font-bold text-indigo-700 pt-1">✨ ${cur.hint}</div>` : ''}
+              </div>
+
+              <!-- Unscramble the 8-letter word check -->
+              <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2">
+                <label for="word-guess" class="block text-xs sm:text-sm font-bold text-indigo-950">
+                  Mystery Word Check: Rearrange all 8 plotted letters to make a related mathematical word:
+                </label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input
+                    id="word-guess"
+                    type="text"
+                    placeholder="Type 8-letter word..."
+                    value="${state.s11WordGuess}"
+                    oninput="state.s11WordGuess = this.value; state.s11WordChecked = false;"
+                    class="px-3 py-2 rounded-lg border border-indigo-300 font-mono uppercase text-sm bg-white w-48"
+                  />
+                  <button
+                    type="button"
+                    onclick="state.s11WordChecked = true; renderSlide();"
+                    class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition"
+                  >
+                    Check Word
+                  </button>
+                  ${
+                    state.s11WordChecked
+                      ? wordCorrect
+                        ? '<span class="text-xs sm:text-sm font-bold text-emerald-700">🎉 Correct! PLOTTING!</span>'
+                        : '<span class="text-xs sm:text-sm font-bold text-rose-700">❌ Not quite — letters are I, T, L, N, T, P, O, G!</span>'
+                      : ''
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 4. INTERACTIVE EVENT HANDLERS
+     *************************************************************************/
+    function handleQuadrantClick(quadNumber) {
+      if (currentSlide === 3) {
+        state.s4SelectedQuad = quadNumber;
+        renderSlide();
+      } else if (currentSlide === 4) {
+        state.s5SelectedQuad = quadNumber;
+        renderSlide();
+      }
+    }
+
+    function handleSlide7GridClick(x, y) {
+      const targetCoords = {
+        P: [2, 1],
+        Q: [2, -3],
+        R: [-3, -1],
+        S: [-2, 3],
+        T: [-4, 0],
+        U: [0, -1],
+        V: [-5, -3],
+        W: [4, -2],
+      };
+
+      const id = state.s7Target;
+      const [tx, ty] = targetCoords[id];
+
+      if (x === tx && y === ty) {
+        state.s7Plotted[id] = { x, y };
+        state.s7Feedback = `✅ Spot on! Point ${id}(${x}, ${y}) is plotted correctly.`;
+        state.s7FeedbackType = 'success';
+
+        // Automatically advance to next unplotted point
+        const order = ['P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W'];
+        const nextUnplotted = order.find((k) => !state.s7Plotted[k]);
+        if (nextUnplotted) {
+          state.s7Target = nextUnplotted;
+        }
+      } else {
+        state.s7Feedback = `❌ You clicked (${x}, ${y}), which is not ${id}(${tx}, ${ty}). Remember: x goes left/right first, then y goes up/down!`;
+        state.s7FeedbackType = 'error';
+      }
+      renderSlide();
+    }
+
+    function plotAllSlide7Targets() {
+      state.s7Plotted = {
+        P: { x: 2, y: 1 },
+        Q: { x: 2, y: -3 },
+        R: { x: -3, y: -1 },
+        S: { x: -2, y: 3 },
+        T: { x: -4, y: 0 },
+        U: { x: 0, y: -1 },
+        V: { x: -5, y: -3 },
+        W: { x: 4, y: -2 },
+      };
+      state.s7Feedback = '✅ All 8 points P through W are now plotted on the grid.';
+      state.s7FeedbackType = 'success';
+      renderSlide();
+    }
+
+    function fillAllSlide10Table() {
+      [-3, -2, -1, 0, 1, 2].forEach((x) => {
+        state.s10Table[String(x)] = String(2 * x + 1);
+      });
+      renderSlide();
+    }
+
+    /*************************************************************************
+     * 5. NAVIGATION & HOMEWORK MODAL LOGIC
+     *************************************************************************/
+    function goToSlide(index) {
+      if (index >= 0 && index < SLIDE_TITLES.length) {
+        currentSlide = index;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    function renderDots() {
+      const container = document.getElementById('slide-dots');
+      container.innerHTML = SLIDE_TITLES.map((title, idx) => {
+        const active = idx === currentSlide;
+        return `
+          <button
+            type="button"
+            title="${title}"
+            aria-label="Go to ${title}"
+            onclick="goToSlide(${idx})"
+            class="h-2.5 rounded-full transition-all ${
+              active ? 'w-7 bg-indigo-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function openHomeworkModal() {
+      // Render clean blank grids inside the printable worksheet modal
+      document.getElementById('hwk-print-grid-a').innerHTML = buildCartesianSVG({
+        minX: 0, maxX: 10, minY: 0, maxY: 10, size: 250, padding: 26,
+      });
+      document.getElementById('hwk-print-grid-b').innerHTML = buildCartesianSVG({
+        minX: 0, maxX: 10, minY: 0, maxY: 10, size: 250, padding: 26,
+      });
+      document.getElementById('hwk-print-grid-c').innerHTML = buildCartesianSVG({
+        minX: -5, maxX: 5, minY: -5, maxY: 5, size: 250, padding: 26,
+      });
+      document.getElementById('hwk-print-grid-d').innerHTML = buildCartesianSVG({
+        minX: -5, maxX: 5, minY: -5, maxY: 5, size: 250, padding: 26,
+      });
+
+      // Build downloadable standalone HTML file for the worksheet link
+      const printableHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Homework: Plotting Coordinate Letters</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="p-6 max-w-4xl mx-auto font-sans">
+  ${document.getElementById('printable-homework-area').innerHTML}
+</body>
+</html>`;
+      const blob = new Blob([printableHTML], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      document.getElementById('download-hwk-link').href = url;
+
+      document.getElementById('homework-modal').classList.remove('hidden');
+    }
+
+    function closeHomeworkModal() {
+      document.getElementById('homework-modal').classList.add('hidden');
+    }
+
+    // Keyboard arrow support (when not focused inside an input/select)
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (!document.getElementById('homework-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeHomeworkModal();
+        return;
+      }
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Initialize dropdown & first slide on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('slide-jump');
+      select.innerHTML = SLIDE_TITLES.map(
+        (t, idx) => `<option value="${idx}">${t}</option>`
+      ).join('');
+      renderSlide();
+    });
+  </script>
+</body>
+</html>
