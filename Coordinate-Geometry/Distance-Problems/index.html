@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 9 Coordinate Geometry — Problem Solving with the Distance Formula</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .slide-fade-in {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+
+    /* Full-coverage radical (square root with continuous vinculum bar over the whole expression) */
+    .math-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: baseline;
+      line-height: 1.18;
+      margin-top: 0.08em;
+    }
+    .math-sqrt-hook {
+      width: 0.68em;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .math-radicand {
+      border-top: 0.095em solid currentColor;
+      padding-top: 0.08em;
+      padding-left: 0.1em;
+      padding-right: 0.16em;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Whiteboard canvas touch/stylus behavior */
+    .wb-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+
+    /* Print rules for clean worksheet printing */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-modal-area,
+      #printable-modal-area * {
+        visibility: visible;
+      }
+      #printable-modal-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Lesson Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-mono font-bold text-base shadow-inner">
+          △AB
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">
+            Using the Distance Formula for Problem Solving
+          </h1>
+          <p class="text-xs text-slate-300">Grade 9 Coordinate Geometry • Interactive Lesson</p>
+        </div>
+      </div>
+
+      <!-- Center Slide Selector & Counter -->
+      <div class="flex items-center gap-2.5">
+        <label for="slide-jump" class="sr-only">Jump to slide</label>
+        <select
+          id="slide-jump"
+          onchange="goToSlide(Number(this.value))"
+          class="bg-slate-800 text-slate-100 text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[210px] sm:max-w-xs"
+        ></select>
+        <span id="slide-counter" class="text-xs font-mono bg-slate-800 px-2.5 py-1.5 rounded-lg text-indigo-300 border border-slate-700">
+          1 / 10
+        </span>
+      </div>
+
+      <!-- Quick Whiteboard Toggle & Resources Shortcut in Header -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="toggleWhiteboard()"
+          id="header-wb-btn"
+          class="text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 px-3 py-2 rounded-lg transition flex items-center gap-2"
+        >
+          <span>🖊️</span>
+          <span id="header-wb-label">Open Whiteboard</span>
+          <span class="hidden md:inline-flex items-center gap-1 ml-0.5">
+            <span class="w-2 h-2 rounded-full bg-slate-950 border border-white/60"></span>
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onclick="goToSlide(6)"
+          class="text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5"
+        >
+          <span>📂</span>
+          <span class="hidden sm:inline">Handouts</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-800 h-1.5">
+      <div id="progress-bar" class="bg-indigo-500 h-1.5 transition-all duration-300" style="width: 10%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDE + COLLAPSIBLE WHITEBOARD STAGE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col justify-center">
+    <div id="main-workspace" class="grid grid-cols-1 gap-5 items-stretch">
+      <!-- Left / Primary Slide Card -->
+      <div id="slide-stage" class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-7 min-h-[540px] flex flex-col justify-between slide-fade-in">
+        <!-- Dynamic Slide Content Injected Here -->
+      </div>
+
+      <!-- Right / Collapsible Blank Whiteboard Panel (Injected when expanded) -->
+      <div id="whiteboard-drawer" class="hidden bg-white rounded-2xl shadow-lg border-2 border-slate-300 p-4 flex flex-col justify-between min-h-[540px]">
+        <!-- Whiteboard Header & Pen Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🖊️</span>
+            <span class="font-bold text-sm text-slate-900">Class Whiteboard</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">(Slide <span id="wb-slide-num">1</span>)</span>
+          </div>
+
+          <!-- 4 Pen Colors + Eraser + Clear + Collapse -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Black Pen -->
+            <button
+              type="button"
+              onclick="setWbTool('pen', '#0f172a')"
+              id="pen-black"
+              title="Black Pen"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5"
+            >
+              <span class="w-3.5 h-3.5 rounded-full bg-slate-900 inline-block"></span>
+              <span>Black</span>
+            </button>
+
+            <!-- Blue Pen -->
+            <button
+              type="button"
+              onclick="setWbTool('pen', '#2563eb')"
+              id="pen-blue"
+              title="Blue Pen"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5"
+            >
+              <span class="w-3.5 h-3.5 rounded-full bg-blue-600 inline-block"></span>
+              <span>Blue</span>
+            </button>
+
+            <!-- Red Pen -->
+            <button
+              type="button"
+              onclick="setWbTool('pen', '#dc2626')"
+              id="pen-red"
+              title="Red Pen"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5"
+            >
+              <span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span>
+              <span>Red</span>
+            </button>
+
+            <!-- Green Pen -->
+            <button
+              type="button"
+              onclick="setWbTool('pen', '#16a34a')"
+              id="pen-green"
+              title="Green Pen"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5"
+            >
+              <span class="w-3.5 h-3.5 rounded-full bg-green-600 inline-block"></span>
+              <span>Green</span>
+            </button>
+
+            <!-- Eraser -->
+            <button
+              type="button"
+              onclick="setWbTool('eraser', '#ffffff')"
+              id="pen-eraser"
+              title="Eraser"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1"
+            >
+              <span>🧽</span>
+              <span>Eraser</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Toolbar: Thickness, Undo, Clear, Collapse -->
+        <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-500 font-medium">Size:</span>
+            <button type="button" onclick="setWbSize(2.5)" id="size-2.5" class="px-2 py-1 rounded border font-semibold">Fine</button>
+            <button type="button" onclick="setWbSize(4.5)" id="size-4.5" class="px-2 py-1 rounded border font-semibold">Med</button>
+            <button type="button" onclick="setWbSize(8)" id="size-8" class="px-2 py-1 rounded border font-semibold">Bold</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              onclick="undoWhiteboard()"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition"
+            >
+              ↩ Undo
+            </button>
+            <button
+              type="button"
+              onclick="clearWhiteboard()"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition"
+            >
+              🗑️ Clear
+            </button>
+            <button
+              type="button"
+              onclick="toggleWhiteboard(false)"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition"
+            >
+              ✕ Collapse
+            </button>
+          </div>
+        </div>
+
+        <!-- Pure Blank Canvas (No Markings) -->
+        <div id="wb-canvas-wrap" class="relative flex-1 w-full min-h-[400px] rounded-xl border border-slate-300 overflow-hidden bg-white shadow-inner">
+          <canvas id="wb-canvas" class="wb-canvas w-full h-full block"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION CONTROLS -->
+  <footer class="bg-white border-t border-slate-200 sticky bottom-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button
+        id="btn-prev"
+        type="button"
+        onclick="prevSlide()"
+        class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2 min-h-[44px]"
+      >
+        <span>←</span>
+        <span>Previous</span>
+      </button>
+
+      <!-- Slide Pagination Dots -->
+      <div id="slide-dots" class="hidden sm:flex items-center gap-1.5" aria-label="Slide pagination"></div>
+
+      <button
+        id="btn-next"
+        type="button"
+        onclick="nextSlide()"
+        class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:pointer-events-none transition shadow-sm flex items-center gap-2 min-h-[44px]"
+      >
+        <span id="btn-next-label">Next Slide</span>
+        <span>→</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- PRINTABLE / DOWNLOADABLE RESOURCE MODAL -->
+  <div
+    id="resource-modal"
+    class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="no-print bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📄</span>
+          <h2 id="modal-title" class="font-bold text-base">Worksheet Handout</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          >
+            <span>🖨️</span>
+            <span>Print / Save PDF</span>
+          </button>
+          <button
+            type="button"
+            onclick="downloadCurrentModalHTML()"
+            class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5"
+          >
+            <span>⬇️</span>
+            <span>Download Sheet</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeResourceModal()"
+            class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition"
+          >
+            ✕ Close
+          </button>
+        </div>
+      </div>
+
+      <div id="printable-modal-area" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-900">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    /*************************************************************************
+     * 1. MATH SQUARE ROOT HELPER (FULL VINCULUM OVERBAR OVER WHOLE EXPRESSION)
+     *************************************************************************/
+    function sqrtHTML(expr) {
+      return `<span class="math-sqrt"><svg class="math-sqrt-hook" viewBox="0 0 12 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="0.8,13.5 4.8,22.5 11.8,1.1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="math-radicand">${expr}</span></span>`;
+    }
+
+    /*************************************************************************
+     * 2. GLOBAL LESSON STATE & SLIDE TITLES
+     *************************************************************************/
+    let currentSlide = 0;
+
+    const SLIDE_TITLES = [
+      '1. Starter: Distance Warm-Up',
+      '2. Homework Answers Review (L1S1)',
+      '3. Today\'s Lesson: Problem Solving',
+      '4. Example 1: Classifying Triangle ABC',
+      '5. Example 2: Right-Angled Triangle',
+      '6. Example 3: Football Tactical Analysis',
+      '7. Worksheets & Handouts Hub',
+      '8. Challenge Example: Unknown Coordinate',
+      '9. Challenge Questions (a–d)',
+      '10. Homework: Bronze, Silver & Gold',
+    ];
+
+    const state = {
+      // Collapsible Whiteboard State (Blank per slide)
+      wbOpen: false,
+      wbTool: 'pen',      // 'pen' | 'eraser'
+      wbColor: '#0f172a', // '#0f172a' (black), '#2563eb' (blue), '#dc2626' (red), '#16a34a' (green)
+      wbSize: 4.5,
+      wbStrokesBySlide: {}, // { [slideIdx]: [ { color, size, isEraser, points: [{nx, ny}] } ] }
+
+      // Slide 1: Starter line-by-line reveal (0..6)
+      s1Step: 0,
+
+      // Slide 2: Homework Answers Review (L1S1)
+      s2ShowAllAnswers: false,
+
+      // Slide 4: Example 1 line-by-line reveals (each section clicks line by line!)
+      // AB: 3 lines, AC: 3 lines, BC: 3 lines, Conclusion: 2 lines
+      ex1AB: 0, // 0..3
+      ex1AC: 0, // 0..3
+      ex1BC: 0, // 0..3
+      ex1Conc: 0, // 0..2
+
+      // Slide 5: Example 2 line-by-line reveals
+      // AB: 3 lines, BC: 3 lines, AC: 3 lines, Proof: 3 lines
+      ex2AB: 0, // 0..3
+      ex2BC: 0, // 0..3
+      ex2AC: 0, // 0..3
+      ex2Proof: 0, // 0..3
+
+      // Slide 6: Example 3 Football Tactical Analysis line-by-line reveal (0..5)
+      ex3Step: 0,
+
+      // Slide 7: Worksheets & Handouts Hub
+      s7Tab: 'reallife', // 'reallife' | 'sleigh'
+      s7RealLifeRevealed: {},
+      s7SleighCodes: { d1: '', d2: '', d3: '', d4: '' },
+      s7SleighSolved: {},
+      s7SleighChecked: false,
+
+      // Slide 8: Challenge Example line-by-line reveal (0..7)
+      chExStep: 0,
+
+      // Slide 9: Challenge Questions (a-d)
+      chQInputs: { a: '', b: '', c: '', d: '' },
+      chQChecked: false,
+      chQRevealed: {},
+
+      // Slide 10: Homework Bronze/Silver/Gold solutions toggle
+      hwkShowSolutions: false,
+
+      // Active modal filename for downloads
+      modalFilename: 'Worksheet_Handout.html',
+    };
+
+    /*************************************************************************
+     * 3. COLLAPSIBLE BLANK WHITEBOARD ENGINE (BLACK, BLUE, RED, GREEN PENS)
+     *************************************************************************/
+    let isDrawing = false;
+    let currentStroke = null;
+    let wbResizeObserver = null;
+
+    function getSlideStrokes() {
+      if (!state.wbStrokesBySlide[currentSlide]) {
+        state.wbStrokesBySlide[currentSlide] = [];
+      }
+      return state.wbStrokesBySlide[currentSlide];
+    }
+
+    function toggleWhiteboard(forceState) {
+      state.wbOpen = typeof forceState === 'boolean' ? forceState : !state.wbOpen;
+      updateWhiteboardLayout();
+    }
+
+    function updateWhiteboardLayout() {
+      const workspace = document.getElementById('main-workspace');
+      const drawer = document.getElementById('whiteboard-drawer');
+      const headerLabel = document.getElementById('header-wb-label');
+      const slideNumSpan = document.getElementById('wb-slide-num');
+
+      if (slideNumSpan) slideNumSpan.textContent = currentSlide + 1;
+
+      if (state.wbOpen) {
+        workspace.classList.remove('grid-cols-1');
+        workspace.classList.add('grid-cols-1', 'lg:grid-cols-12');
+        document.getElementById('slide-stage').classList.add('lg:col-span-7');
+        drawer.classList.remove('hidden');
+        drawer.classList.add('lg:col-span-5');
+        headerLabel.textContent = 'Hide Whiteboard';
+        updateWbToolbarStyles();
+        requestAnimationFrame(() => {
+          resizeAndRedrawWhiteboard();
+        });
+      } else {
+        workspace.classList.remove('lg:grid-cols-12');
+        workspace.classList.add('grid-cols-1');
+        document.getElementById('slide-stage').classList.remove('lg:col-span-7');
+        drawer.classList.add('hidden');
+        drawer.classList.remove('lg:col-span-5');
+        headerLabel.textContent = 'Open Whiteboard';
+      }
+    }
+
+    function setWbTool(tool, color) {
+      state.wbTool = tool;
+      if (color) state.wbColor = color;
+      updateWbToolbarStyles();
+    }
+
+    function setWbSize(size) {
+      state.wbSize = size;
+      updateWbToolbarStyles();
+    }
+
+    function updateWbToolbarStyles() {
+      const pens = [
+        { id: 'pen-black', tool: 'pen', color: '#0f172a' },
+        { id: 'pen-blue', tool: 'pen', color: '#2563eb' },
+        { id: 'pen-red', tool: 'pen', color: '#dc2626' },
+        { id: 'pen-green', tool: 'pen', color: '#16a34a' },
+        { id: 'pen-eraser', tool: 'eraser', color: '#ffffff' },
+      ];
+
+      pens.forEach((p) => {
+        const el = document.getElementById(p.id);
+        if (!el) return;
+        const isActive =
+          state.wbTool === p.tool && (p.tool === 'eraser' || state.wbColor === p.color);
+        if (isActive) {
+          el.className =
+            'px-2.5 py-1.5 rounded-lg text-xs font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-950 shadow-sm flex items-center gap-1.5';
+        } else {
+          el.className =
+            'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5';
+        }
+      });
+
+      [2.5, 4.5, 8].forEach((sz) => {
+        const btn = document.getElementById(`size-${sz}`);
+        if (!btn) return;
+        if (state.wbSize === sz) {
+          btn.className = 'px-2 py-1 rounded border border-indigo-600 bg-indigo-600 text-white font-bold';
+        } else {
+          btn.className = 'px-2 py-1 rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium';
+        }
+      });
+    }
+
+    function resizeAndRedrawWhiteboard() {
+      const canvas = document.getElementById('wb-canvas');
+      const wrap = document.getElementById('wb-canvas-wrap');
+      if (!canvas || !wrap || !state.wbOpen) return;
+
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Pure white background with zero markings
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      const strokes = getSlideStrokes();
+      strokes.forEach((stroke) => {
+        if (!stroke.points || stroke.points.length === 0) return;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = stroke.isEraser ? stroke.size * 3.2 : stroke.size;
+        ctx.strokeStyle = stroke.isEraser ? '#ffffff' : stroke.color;
+
+        ctx.beginPath();
+        const first = stroke.points[0];
+        ctx.moveTo(first.nx * rect.width, first.ny * rect.height);
+
+        if (stroke.points.length === 1) {
+          ctx.lineTo(first.nx * rect.width + 0.1, first.ny * rect.height + 0.1);
+        } else {
+          for (let i = 1; i < stroke.points.length; i++) {
+            const pt = stroke.points[i];
+            ctx.lineTo(pt.nx * rect.width, pt.ny * rect.height);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function undoWhiteboard() {
+      const strokes = getSlideStrokes();
+      if (strokes.length > 0) {
+        strokes.pop();
+        resizeAndRedrawWhiteboard();
+      }
+    }
+
+    function clearWhiteboard() {
+      state.wbStrokesBySlide[currentSlide] = [];
+      resizeAndRedrawWhiteboard();
+    }
+
+    function initWhiteboardEvents() {
+      const canvas = document.getElementById('wb-canvas');
+      const wrap = document.getElementById('wb-canvas-wrap');
+      if (!canvas || !wrap) return;
+
+      const getNormCoords = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          nx: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+          ny: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+        };
+      };
+
+      const startDraw = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDrawing = true;
+        const pt = getNormCoords(e);
+        currentStroke = {
+          color: state.wbColor,
+          size: state.wbSize,
+          isEraser: state.wbTool === 'eraser',
+          points: [pt],
+        };
+        getSlideStrokes().push(currentStroke);
+        resizeAndRedrawWhiteboard();
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawing || !currentStroke) return;
+        if (e.cancelable) e.preventDefault();
+        const pt = getNormCoords(e);
+        currentStroke.points.push(pt);
+        resizeAndRedrawWhiteboard();
+      };
+
+      const endDraw = () => {
+        isDrawing = false;
+        currentStroke = null;
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      window.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      if (typeof ResizeObserver !== 'undefined') {
+        wbResizeObserver = new ResizeObserver(() => {
+          if (state.wbOpen) resizeAndRedrawWhiteboard();
+        });
+        wbResizeObserver.observe(wrap);
+      }
+      window.addEventListener('resize', () => {
+        if (state.wbOpen) resizeAndRedrawWhiteboard();
+      });
+    }
+
+    /*************************************************************************
+     * 4. REUSABLE SVG COORDINATE GRID & TRIANGLE DIAGRAM GENERATOR
+     *************************************************************************/
+    function buildCartesianSVG(opts = {}) {
+      const {
+        minX = -6,
+        maxX = 6,
+        minY = -6,
+        maxY = 6,
+        size = 340,
+        padding = 30,
+        points = [],
+        lines = [],
+        polygons = [],
+        circles = [],
+        rightAngles = [],
+      } = opts;
+
+      const plotW = size - padding * 2;
+      const plotH = size - padding * 2;
+      const rangeX = maxX - minX;
+      const rangeY = maxY - minY;
+
+      const toSvgX = (x) => padding + ((x - minX) / rangeX) * plotW;
+      const toSvgY = (y) => padding + ((maxY - y) / rangeY) * plotH;
+
+      const originX = toSvgX(0);
+      const originY = toSvgY(0);
+
+      let svg = `<svg viewBox="0 0 ${size} ${size}" class="w-full h-auto select-none bg-white rounded-xl border border-slate-200 shadow-inner">`;
+      svg += `
+        <defs>
+          <marker id="arrow-axis" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f172a" />
+          </marker>
+        </defs>
+      `;
+
+      // Grid lines
+      const gridStepX = rangeX > 20 ? 2 : 1;
+      const gridStepY = rangeY > 20 ? 2 : 1;
+      for (let x = minX; x <= maxX; x += gridStepX) {
+        const sx = toSvgX(x);
+        svg += `<line x1="${sx}" y1="${padding}" x2="${sx}" y2="${size - padding}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      for (let y = minY; y <= maxY; y += gridStepY) {
+        const sy = toSvgY(y);
+        svg += `<line x1="${padding}" y1="${sy}" x2="${size - padding}" y2="${sy}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+
+      // Polygons (filled triangles)
+      polygons.forEach((poly) => {
+        const ptsStr = poly.vertices.map((v) => `${toSvgX(v[0])},${toSvgY(v[1])}`).join(' ');
+        svg += `<polygon points="${ptsStr}" fill="${poly.fill || '#6366f1'}" fill-opacity="${poly.opacity ?? 0.14}" stroke="${
+          poly.stroke || '#4f46e5'
+        }" stroke-width="${poly.strokeWidth || 2.5}" stroke-linejoin="round" />`;
+      });
+
+      // Circles (for Challenge Example geometric visualization)
+      circles.forEach((c) => {
+        const cx = toSvgX(c.x);
+        const cy = toSvgY(c.y);
+        const rx = (c.r / rangeX) * plotW;
+        const ry = (c.r / rangeY) * plotH;
+        svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${c.color || '#9333ea'}" stroke-width="2" stroke-dasharray="5,4" />`;
+      });
+
+      // Axes
+      if (minY <= 0 && maxY >= 0) {
+        svg += `<line x1="${padding - 4}" y1="${originY}" x2="${size - padding + 6}" y2="${originY}" stroke="#0f172a" stroke-width="2" marker-start="url(#arrow-axis)" marker-end="url(#arrow-axis)" />`;
+        svg += `<text x="${size - padding + 12}" y="${originY + 4}" font-size="12" font-weight="700" font-style="italic" fill="#0f172a">x</text>`;
+      }
+      if (minX <= 0 && maxX >= 0) {
+        svg += `<line x1="${originX}" y1="${size - padding + 4}" x2="${originX}" y2="${padding - 6}" stroke="#0f172a" stroke-width="2" marker-start="url(#arrow-axis)" marker-end="url(#arrow-axis)" />`;
+        svg += `<text x="${originX}" y="${padding - 11}" text-anchor="middle" font-size="12" font-weight="700" font-style="italic" fill="#0f172a">y</text>`;
+      }
+
+      // Tick labels
+      const labelStepX = rangeX > 20 ? 5 : rangeX > 12 ? 2 : 1;
+      for (let x = minX; x <= maxX; x += labelStepX) {
+        if (x === 0) continue;
+        const sx = toSvgX(x);
+        svg += `<text x="${sx}" y="${originY + 13}" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#475569">${x}</text>`;
+      }
+      const labelStepY = rangeY > 20 ? 5 : rangeY > 12 ? 2 : 1;
+      for (let y = minY; y <= maxY; y += labelStepY) {
+        if (y === 0) continue;
+        const sy = toSvgY(y);
+        svg += `<text x="${originX - 6}" y="${sy + 3}" text-anchor="end" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#475569">${y}</text>`;
+      }
+
+      // Lines
+      lines.forEach((ln) => {
+        const x1 = toSvgX(ln.x1);
+        const y1 = toSvgY(ln.y1);
+        const x2 = toSvgX(ln.x2);
+        const y2 = toSvgY(ln.y2);
+        const dash = ln.dash ? `stroke-dasharray="${ln.dash}"` : '';
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ln.color || '#dc2626'}" stroke-width="${
+          ln.width || 3
+        }" stroke-linecap="round" ${dash} />`;
+      });
+
+      // Right angle markers
+      rightAngles.forEach((ra) => {
+        const vx = toSvgX(ra.vertex[0]);
+        const vy = toSvgY(ra.vertex[1]);
+        const p1x = toSvgX(ra.p1[0]);
+        const p1y = toSvgY(ra.p1[1]);
+        const p2x = toSvgX(ra.p2[0]);
+        const p2y = toSvgY(ra.p2[1]);
+
+        const len1 = Math.hypot(p1x - vx, p1y - vy) || 1;
+        const len2 = Math.hypot(p2x - vx, p2y - vy) || 1;
+        const u1x = ((p1x - vx) / len1) * 11;
+        const u1y = ((p1y - vy) / len1) * 11;
+        const u2x = ((p2x - vx) / len2) * 11;
+        const u2y = ((p2y - vy) / len2) * 11;
+
+        svg += `<polyline points="${vx + u1x},${vy + u1y} ${vx + u1x + u2x},${vy + u1y + u2y} ${vx + u2x},${vy + u2y}" fill="none" stroke="#dc2626" stroke-width="1.8" />`;
+      });
+
+      // Points
+      points.forEach((pt) => {
+        const px = toSvgX(pt.x);
+        const py = toSvgY(pt.y);
+        svg += `<circle cx="${px}" cy="${py}" r="${pt.r || 5}" fill="${pt.color || '#2563eb'}" stroke="#ffffff" stroke-width="1.8" />`;
+        if (pt.label) {
+          const dx = pt.dx ?? 7;
+          const dy = pt.dy ?? -7;
+          svg += `<text x="${px + dx}" y="${py + dy}" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace" fill="#0f172a">${pt.label}</text>`;
+        }
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    /**
+     * Helper banner bar embedded inside slides so teachers/students can toggle
+     * the blank collapsible whiteboard with one click directly from the slide content.
+     */
+    function renderInlineWhiteboardTrigger(contextHint = 'Need space to model working? Open the blank whiteboard.') {
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
+            <span>🖊️</span>
+            <span>${contextHint}</span>
+          </div>
+          <button
+            type="button"
+            onclick="toggleWhiteboard()"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-2 ${
+              state.wbOpen
+                ? 'bg-slate-800 text-white hover:bg-slate-700'
+                : 'bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 shadow-sm'
+            }"
+          >
+            <span>${state.wbOpen ? 'Collapse Whiteboard' : 'Open Blank Whiteboard'}</span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-green-600"></span>
+            </span>
+          </button>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 5. SLIDE RENDERERS (10 COMPLETE SLIDES)
+     *************************************************************************/
+    function renderSlide() {
+      const stage = document.getElementById('slide-stage');
+      stage.classList.remove('slide-fade-in');
+      void stage.offsetWidth;
+      stage.classList.add('slide-fade-in');
+
+      document.getElementById('slide-jump').value = currentSlide;
+      document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${SLIDE_TITLES.length}`;
+      document.getElementById('progress-bar').style.width = `${((currentSlide + 1) / SLIDE_TITLES.length) * 100}%`;
+      document.getElementById('btn-prev').disabled = currentSlide === 0;
+      document.getElementById('btn-next').disabled = currentSlide === SLIDE_TITLES.length - 1;
+      document.getElementById('btn-next-label').textContent =
+        currentSlide === SLIDE_TITLES.length - 2 ? 'Go to Homework' : 'Next Slide';
+
+      renderDots();
+
+      switch (currentSlide) {
+        case 0:
+          stage.innerHTML = renderSlide1Starter();
+          break;
+        case 1:
+          stage.innerHTML = renderSlide2HomeworkAnswers();
+          break;
+        case 2:
+          stage.innerHTML = renderSlide3LessonTitle();
+          break;
+        case 3:
+          stage.innerHTML = renderSlide4Example1();
+          break;
+        case 4:
+          stage.innerHTML = renderSlide5Example2();
+          break;
+        case 5:
+          stage.innerHTML = renderSlide6Example3Football();
+          break;
+        case 6:
+          stage.innerHTML = renderSlide7HandoutsHub();
+          break;
+        case 7:
+          stage.innerHTML = renderSlide8ChallengeExample();
+          break;
+        case 8:
+          stage.innerHTML = renderSlide9ChallengeQuestions();
+          break;
+        case 9:
+          stage.innerHTML = renderSlide10Homework();
+          break;
+      }
+
+      // Sync whiteboard canvas to the active slide's clean board
+      const slideNumSpan = document.getElementById('wb-slide-num');
+      if (slideNumSpan) slideNumSpan.textContent = currentSlide + 1;
+      if (state.wbOpen) {
+        requestAnimationFrame(() => resizeAndRedrawWhiteboard());
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 1: STARTER — DISTANCE BETWEEN (0, -2) AND (4, 1) (PDF Pages 1 & 2)
+     * --------------------------------------------------------------------- */
+    function renderSlide1Starter() {
+      const lines = [
+        `AB = ${sqrtHTML('(x₂ − x₁)² + (y₂ − y₁)²')}`,
+        `= ${sqrtHTML('(4 − 0)² + (1 − (-2))²')}`,
+        `= ${sqrtHTML('(4)² + (3)²')}`,
+        `= ${sqrtHTML('16 + 9')}`,
+        `= ${sqrtHTML('25')}`,
+        `= 5 units`,
+      ];
+
+      const svgHTML = buildCartesianSVG({
+        minX: -2,
+        maxX: 6,
+        minY: -4,
+        maxY: 3,
+        size: 320,
+        lines: [{ x1: 0, y1: -2, x2: 4, y2: 1, color: '#4f46e5', width: 3.5 }],
+        points: [
+          { x: 0, y: -2, label: '(0,-2)', color: '#2563eb', dx: 8, dy: 4 },
+          { x: 4, y: 1, label: '(4,1)', color: '#0d9488', dx: 7, dy: -6 },
+        ],
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Lesson Starter</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">
+                Calculate the distance between <span class="text-indigo-600">(0, -2)</span> and <span class="text-indigo-600">(4, 1)</span>
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[310px]">
+                ${svgHTML}
+              </div>
+            </div>
+
+            <div class="md:col-span-7 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Line-by-Line Solution (${state.s1Step} / ${lines.length}):
+                </span>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    onclick="state.s1Step = Math.min(${lines.length}, state.s1Step + 1); renderSlide();"
+                    class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm"
+                  >
+                    + Reveal Next Line
+                  </button>
+                  <button
+                    type="button"
+                    onclick="state.s1Step = 0; renderSlide();"
+                    class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 font-mono text-sm sm:text-base">
+                ${lines
+                  .map((ln, idx) => {
+                    const revealed = idx < state.s1Step;
+                    if (revealed) {
+                      return `
+                        <div class="px-3 py-2 rounded-lg ${
+                          idx === lines.length - 1
+                            ? 'bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold'
+                            : 'bg-white border border-slate-200 text-slate-900'
+                        }">
+                          ${ln}
+                        </div>
+                      `;
+                    }
+                    return `
+                      <button
+                        type="button"
+                        onclick="state.s1Step = ${idx + 1}; renderSlide();"
+                        class="w-full text-left px-3 py-2 rounded-lg border border-dashed border-slate-300 bg-slate-100/70 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 text-xs font-sans transition"
+                      >
+                        Click to reveal line ${idx + 1}...
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Starter Whiteboard: Work out the distance formula step-by-step on a clean board.')}
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 2: PREVIOUS HOMEWORK ANSWERS REVIEW (L1S1 — PDF Page 3)
+     * --------------------------------------------------------------------- */
+    function renderSlide2HomeworkAnswers() {
+      const hwkKey = [
+        { num: 1, pts: '(1, 3), (5, 7)', rad: '32', dec: '5.66 units' },
+        { num: 2, pts: '(-8, -9), (-4, -10)', rad: '17', dec: '4.12 units' },
+        { num: 3, pts: '(10, 6), (1, -4)', rad: '181', dec: '13.45 units' },
+        { num: 4, pts: '(3, 2), (8, 2)', rad: '25', dec: '5 units' },
+        { num: 5, pts: '(9, -3), (-1, 8)', rad: '221', dec: '14.87 units' },
+        { num: 6, pts: '(10, 0), (0, 4)', rad: '116', dec: '10.77 units' },
+        { num: 7, pts: '(-7, -2), (6, 9)', rad: '290', dec: '17.03 units' },
+        { num: 8, pts: '(-6, 5), (8, -3)', rad: '260', dec: '16.12 units' },
+        { num: 9, pts: '(-5, -6), (-9, -4)', rad: '20', dec: '4.47 units' },
+        { num: 10, pts: '(2, 0), (-7, 1)', rad: '82', dec: '9.06 units' },
+      ];
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Self-Marking Check</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Previous Homework Answers (L1S1)</h2>
+            </div>
+            <button
+              type="button"
+              onclick="state.s2ShowAllAnswers = !state.s2ShowAllAnswers; renderSlide();"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm ${
+                state.s2ShowAllAnswers
+                  ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+              }"
+            >
+              ${state.s2ShowAllAnswers ? 'Hide Answers' : 'Reveal All Answers'}
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-mono text-xs sm:text-sm text-slate-800">
+            <strong>Example:</strong> (5, -1) and (3, 7) → d = ${sqrtHTML('(3 − 5)² + (7 + 1)²')} = ${sqrtHTML('(-2)² + 8²')} = ${sqrtHTML('68')} ≈ <strong>8.25 units</strong>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${hwkKey
+              .map(
+                (item) => `
+              <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm font-mono">
+                <span class="text-slate-800"><strong class="text-indigo-600 mr-1.5">${item.num})</strong> ${item.pts}</span>
+                <span class="font-bold ${state.s2ShowAllAnswers ? 'text-emerald-700' : 'text-slate-300'}">
+                  ${state.s2ShowAllAnswers ? `${sqrtHTML(item.rad)} ≈ ${item.dec}` : '••••••••••••'}
+                </span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Need to review any homework question? Open the blank whiteboard.')}
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 3: TODAY'S LESSON OVERVIEW (PDF Page 4)
+     * --------------------------------------------------------------------- */
+    function renderSlide3LessonTitle() {
+      return `
+        <div class="my-auto space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider border border-indigo-200">
+            <span>📐</span>
+            <span>Today's Lesson</span>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+              Using the Distance Formula for <span class="text-indigo-600">Problem Solving</span>
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 max-w-3xl">
+              Now that we know how to find the distance between two points, we can use it to prove geometric properties of triangles and solve real-world coordinate problems.
+            </p>
+          </div>
+
+          <!-- Core Formula Banner -->
+          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md text-center space-y-1.5">
+            <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Core Tool</div>
+            <div class="font-mono text-xl sm:text-3xl font-bold">
+              AB = ${sqrtHTML('(x₂ − x₁)² + (y₂ − y₁)²')}
+            </div>
+          </div>
+
+          <!-- 4 Problem Types -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-indigo-600">Example 1</div>
+              <div class="font-bold text-slate-900 text-sm">Classifying Triangles</div>
+              <p class="text-xs text-slate-600">Determine if △ABC is equilateral, isosceles, or scalene.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-teal-600">Example 2</div>
+              <div class="font-bold text-slate-900 text-sm">Right-Angled Triangles</div>
+              <p class="text-xs text-slate-600">Use side lengths with Pythagoras' theorem to prove a 90° angle.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-amber-600">Example 3 &amp; Handouts</div>
+              <div class="font-bold text-slate-900 text-sm">Real-Life Applications</div>
+              <p class="text-xs text-slate-600">Sports grids, hiking maps, drone routes, and radar puzzles.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
+              <div class="text-xs font-bold uppercase text-purple-600">Challenge</div>
+              <div class="font-bold text-slate-900 text-sm">Unknown Coordinates</div>
+              <p class="text-xs text-slate-600">Work backwards from a given distance to solve for a missing coordinate.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 4: EXAMPLE 1 — LINE-BY-LINE REVEAL + COLLAPSIBLE WHITEBOARD (PDF Pages 5 & 6)
+     * --------------------------------------------------------------------- */
+    function renderSlide4Example1() {
+      const abLines = [
+        `AB = ${sqrtHTML('(2 − (-2))² + (1 − 0)²')}`,
+        `AB = ${sqrtHTML('4² + 1²')}`,
+        `AB = ${sqrtHTML('17')} units`,
+      ];
+      const acLines = [
+        `AC = ${sqrtHTML('(1 − (-2))² + (-3 − 0)²')}`,
+        `AC = ${sqrtHTML('3² + (-3)²')}`,
+        `AC = ${sqrtHTML('18')} units`,
+      ];
+      const bcLines = [
+        `BC = ${sqrtHTML('(1 − 2)² + (-3 − 1)²')}`,
+        `BC = ${sqrtHTML('(-1)² + (-4)²')}`,
+        `BC = ${sqrtHTML('17')} units`,
+      ];
+      const concLines = [
+        `Compare side lengths: AB = ${sqrtHTML('17')}, BC = ${sqrtHTML('17')}, AC = ${sqrtHTML('18')}`,
+        `As AB = BC (two equal sides), triangle ABC is isosceles.`,
+      ];
+
+      const totalSteps = 11;
+      const currentTotal = state.ex1AB + state.ex1AC + state.ex1BC + state.ex1Conc;
+
+      const svgHTML = buildCartesianSVG({
+        minX: -4,
+        maxX: 4,
+        minY: -4,
+        maxY: 3,
+        size: 300,
+        polygons: [{ vertices: [[-2, 0], [2, 1], [1, -3]], fill: '#4f46e5', stroke: '#4f46e5', opacity: 0.14 }],
+        points: [
+          { x: -2, y: 0, label: 'A(-2,0)', color: '#2563eb', dx: -44, dy: -8 },
+          { x: 2, y: 1, label: 'B(2,1)', color: '#0d9488', dx: 6, dy: -6 },
+          { x: 1, y: -3, label: 'C(1,-3)', color: '#e11d48', dx: 7, dy: 4 },
+        ],
+      });
+
+      const renderLineBlock = (title, colorBadge, linesArr, countVarName, currentCount) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider ${colorBadge}">${title}</span>
+            <button
+              type="button"
+              onclick="state.${countVarName} = Math.min(${linesArr.length}, state.${countVarName} + 1); renderSlide();"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 transition ${
+                currentCount >= linesArr.length ? 'opacity-40 pointer-events-none' : ''
+              }"
+            >
+              + Next Line (${currentCount}/${linesArr.length})
+            </button>
+          </div>
+          <div class="space-y-1 font-mono text-xs sm:text-sm">
+            ${linesArr
+              .map((line, idx) => {
+                if (idx < currentCount) {
+                  const isFinal = idx === linesArr.length - 1;
+                  return `<div class="px-2.5 py-1.5 rounded-lg ${
+                    isFinal
+                      ? 'bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold'
+                      : 'bg-white border border-slate-200 text-slate-900'
+                  }">${line}</div>`;
+                }
+                return `
+                  <button
+                    type="button"
+                    onclick="state.${countVarName} = ${idx + 1}; renderSlide();"
+                    class="w-full text-left px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-100/80 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 text-xs font-sans transition"
+                  >
+                    Click to reveal line ${idx + 1}...
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-4">
+          <!-- Problem Header & Global Line Controls -->
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Example 1 — Classifying a Triangle</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                Consider the points <span class="text-indigo-600">A(-2, 0)</span>, <span class="text-teal-700">B(2, 1)</span> and <span class="text-rose-600">C(1, -3)</span>.
+              </h2>
+              <p class="text-sm font-medium text-slate-700 mt-0.5">
+                Determine if the triangle <strong>ABC</strong> is <em>equilateral</em>, <em>isosceles</em>, or <em>scalene</em>.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="advanceExample1Step()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm"
+              >
+                Reveal Next Line (${currentTotal}/${totalSteps})
+              </button>
+              <button
+                type="button"
+                onclick="state.ex1AB=0; state.ex1AC=0; state.ex1BC=0; state.ex1Conc=0; renderSlide();"
+                class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Content Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            <!-- Left: Diagram + Classification Rule Note -->
+            <div class="xl:col-span-4 space-y-3">
+              <div class="max-w-[290px] mx-auto">
+                ${svgHTML}
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+                <div class="font-bold">How to Classify by Side Lengths:</div>
+                <ul class="list-disc list-inside space-y-0.5">
+                  <li><strong>Equilateral:</strong> 3 equal sides</li>
+                  <li><strong>Isosceles:</strong> 2 equal sides</li>
+                  <li><strong>Scalene:</strong> 0 equal sides</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Right: Line-by-Line Reveal Cards for AB, AC, BC, and Conclusion -->
+            <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${renderLineBlock('1. Find Length AB', 'text-indigo-700', abLines, 'ex1AB', state.ex1AB)}
+              ${renderLineBlock('2. Find Length AC', 'text-teal-700', acLines, 'ex1AC', state.ex1AC)}
+              ${renderLineBlock('3. Find Length BC', 'text-rose-700', bcLines, 'ex1BC', state.ex1BC)}
+              ${renderLineBlock('4. Conclusion', 'text-emerald-700', concLines, 'ex1Conc', state.ex1Conc)}
+            </div>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Example 1 Whiteboard: Work out AB, AC, and BC live on a blank board.')}
+        </div>
+      `;
+    }
+
+    function advanceExample1Step() {
+      if (state.ex1AB < 3) state.ex1AB++;
+      else if (state.ex1AC < 3) state.ex1AC++;
+      else if (state.ex1BC < 3) state.ex1BC++;
+      else if (state.ex1Conc < 2) state.ex1Conc++;
+      renderSlide();
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 5: EXAMPLE 2 — LINE-BY-LINE REVEAL + COLLAPSIBLE WHITEBOARD (PDF Pages 7 & 8)
+     * --------------------------------------------------------------------- */
+    function renderSlide5Example2() {
+      const abLines = [
+        `AB = ${sqrtHTML('(2 − 1)² + (5 − 2)²')}`,
+        `AB = ${sqrtHTML('1² + 3²')}`,
+        `AB = ${sqrtHTML('10')} units`,
+      ];
+      const bcLines = [
+        `BC = ${sqrtHTML('(4 − 2)² + (1 − 5)²')}`,
+        `BC = ${sqrtHTML('2² + (-4)²')}`,
+        `BC = ${sqrtHTML('20')} units`,
+      ];
+      const acLines = [
+        `AC = ${sqrtHTML('(4 − 1)² + (1 − 2)²')}`,
+        `AC = ${sqrtHTML('3² + (-1)²')}`,
+        `AC = ${sqrtHTML('10')} units`,
+      ];
+      const proofLines = [
+        `Longest side is BC = ${sqrtHTML('20')}, so BC² = 20`,
+        `AB² + AC² = (${sqrtHTML('10')})² + (${sqrtHTML('10')})² = 10 + 10 = 20`,
+        `Since AB² + AC² = BC², ∴ △ABC is right-angled at A.`,
+      ];
+
+      const totalSteps = 12;
+      const currentTotal = state.ex2AB + state.ex2BC + state.ex2AC + state.ex2Proof;
+
+      const svgHTML = buildCartesianSVG({
+        minX: -1,
+        maxX: 6,
+        minY: -1,
+        maxY: 6,
+        size: 300,
+        polygons: [{ vertices: [[1, 2], [2, 5], [4, 1]], fill: '#f43f5e', stroke: '#e11d48', opacity: 0.15 }],
+        rightAngles: state.ex2Proof >= 3 ? [{ vertex: [1, 2], p1: [2, 5], p2: [4, 1] }] : [],
+        points: [
+          { x: 1, y: 2, label: 'A(1,2)', color: '#0f172a', dx: -44, dy: 4 },
+          { x: 2, y: 5, label: 'B(2,5)', color: '#2563eb', dx: 6, dy: -6 },
+          { x: 4, y: 1, label: 'C(4,1)', color: '#0d9488', dx: 6, dy: 4 },
+        ],
+      });
+
+      const renderLineBlock = (title, colorBadge, linesArr, countVarName, currentCount) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider ${colorBadge}">${title}</span>
+            <button
+              type="button"
+              onclick="state.${countVarName} = Math.min(${linesArr.length}, state.${countVarName} + 1); renderSlide();"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 transition ${
+                currentCount >= linesArr.length ? 'opacity-40 pointer-events-none' : ''
+              }"
+            >
+              + Next Line (${currentCount}/${linesArr.length})
+            </button>
+          </div>
+          <div class="space-y-1 font-mono text-xs sm:text-sm">
+            ${linesArr
+              .map((line, idx) => {
+                if (idx < currentCount) {
+                  const isFinal = idx === linesArr.length - 1;
+                  return `<div class="px-2.5 py-1.5 rounded-lg ${
+                    isFinal
+                      ? 'bg-emerald-50 border border-emerald-200 text-emerald-950 font-bold'
+                      : 'bg-white border border-slate-200 text-slate-900'
+                  }">${line}</div>`;
+                }
+                return `
+                  <button
+                    type="button"
+                    onclick="state.${countVarName} = ${idx + 1}; renderSlide();"
+                    class="w-full text-left px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-100/80 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 text-xs font-sans transition"
+                  >
+                    Click to reveal line ${idx + 1}...
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Example 2 — Proving a Right-Angled Triangle</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                Show that triangle ABC is right-angled if <span class="text-indigo-600">A(1, 2)</span>, <span class="text-indigo-600">B(2, 5)</span>, and <span class="text-indigo-600">C(4, 1)</span>.
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="advanceExample2Step()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm"
+              >
+                Reveal Next Line (${currentTotal}/${totalSteps})
+              </button>
+              <button
+                type="button"
+                onclick="state.ex2AB=0; state.ex2BC=0; state.ex2AC=0; state.ex2Proof=0; renderSlide();"
+                class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            <div class="xl:col-span-4 space-y-3">
+              <div class="max-w-[290px] mx-auto">
+                ${svgHTML}
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 space-y-1">
+                <div class="font-bold">Converse of Pythagoras' Theorem:</div>
+                <p>Calculate all 3 side lengths and test if <span class="font-mono font-bold">a² + b² = c²</span> (where <span class="font-mono font-bold">c</span> is the longest side).</p>
+              </div>
+            </div>
+
+            <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${renderLineBlock('1. Find Length AB', 'text-indigo-700', abLines, 'ex2AB', state.ex2AB)}
+              ${renderLineBlock('2. Find Length BC (Longest)', 'text-rose-700', bcLines, 'ex2BC', state.ex2BC)}
+              ${renderLineBlock('3. Find Length AC', 'text-teal-700', acLines, 'ex2AC', state.ex2AC)}
+              ${renderLineBlock('4. Pythagoras Proof', 'text-emerald-700', proofLines, 'ex2Proof', state.ex2Proof)}
+            </div>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Example 2 Whiteboard: Model the side calculations and Pythagoras test.')}
+        </div>
+      `;
+    }
+
+    function advanceExample2Step() {
+      if (state.ex2AB < 3) state.ex2AB++;
+      else if (state.ex2BC < 3) state.ex2BC++;
+      else if (state.ex2AC < 3) state.ex2AC++;
+      else if (state.ex2Proof < 3) state.ex2Proof++;
+      renderSlide();
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 6: EXAMPLE 3 — FOOTBALL (SOCCER) TACTICAL ANALYSIS (PDF Page 9)
+     * --------------------------------------------------------------------- */
+    function renderSlide6Example3Football() {
+      const steps = [
+        `Identify coordinates: Midfielder M(-12, -5) and Winger W(18, 11)`,
+        `d = ${sqrtHTML('(x₂ − x₁)² + (y₂ − y₁)²')}`,
+        `d = ${sqrtHTML('(18 − (-12))² + (11 − (-5))²')}`,
+        `d = ${sqrtHTML('(30)² + (16)²')} = ${sqrtHTML('900 + 256')} = ${sqrtHTML('1156')}`,
+        `d = 34 metres`,
+      ];
+
+      const svgHTML = buildCartesianSVG({
+        minX: -16,
+        maxX: 22,
+        minY: -10,
+        maxY: 16,
+        size: 320,
+        lines: [{ x1: -12, y1: -5, x2: 18, y2: 11, color: '#16a34a', width: 3.5, dash: '5,4' }],
+        points: [
+          { x: 0, y: 0, label: 'Centre(0,0)', color: '#64748b', dx: 6, dy: 12 },
+          { x: -12, y: -5, label: 'M(-12,-5)', color: '#2563eb', dx: -14, dy: 15 },
+          { x: 18, y: 11, label: 'W(18,11)', color: '#dc2626', dx: -48, dy: -8 },
+        ],
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Example 3 — Real-World Application</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">1. Football (Soccer) Tactical Analysis</h2>
+            </div>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                onclick="state.ex3Step = Math.min(${steps.length}, state.ex3Step + 1); renderSlide();"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+              >
+                + Reveal Next Line (${state.ex3Step}/${steps.length})
+              </button>
+              <button
+                type="button"
+                onclick="state.ex3Step = 0; renderSlide();"
+                class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 text-sm sm:text-base text-slate-800 leading-relaxed">
+            During a match, a sports analyst tracks players on a coordinate grid where <strong>(0, 0)</strong> is the centre spot and each unit equals <strong>1 metre</strong>. A midfielder at <strong>(-12, -5)</strong> passes the ball to a winger at <strong>(18, 11)</strong>. <strong>How long is the pass?</strong>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-5 flex flex-col items-center">
+              <div class="w-full max-w-[310px]">
+                ${svgHTML}
+              </div>
+            </div>
+
+            <div class="md:col-span-7 space-y-2 font-mono text-xs sm:text-sm">
+              ${steps
+                .map((st, idx) => {
+                  if (idx < state.ex3Step) {
+                    const isFinal = idx === steps.length - 1;
+                    return `<div class="px-3.5 py-2.5 rounded-xl ${
+                      isFinal
+                        ? 'bg-emerald-100 border border-emerald-400 text-emerald-950 font-bold text-base'
+                        : 'bg-slate-50 border border-slate-200 text-slate-900'
+                    }">${st}</div>`;
+                  }
+                  return `
+                    <button
+                      type="button"
+                      onclick="state.ex3Step = ${idx + 1}; renderSlide();"
+                      class="w-full text-left px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-100/70 hover:bg-indigo-50 text-slate-400 text-xs font-sans transition"
+                    >
+                      Click to reveal step ${idx + 1}...
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Example 3 Whiteboard: Sketch the pitch triangle or work through the numbers.')}
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 7: WORKSHEETS & HANDOUTS HUB (PDF Page 10 + Both Attached PDFs)
+     * --------------------------------------------------------------------- */
+    function renderSlide7HandoutsHub() {
+      const realLifeQs = [
+        {
+          id: 1,
+          title: '1. Football (Soccer) Tactical Analysis',
+          prompt:
+            'During a match, a sports analyst tracks players on a coordinate grid where (0, 0) is the centre spot and each unit equals 1 metre. A midfielder at (-12, -5) passes the ball to a winger at (18, 11). Question: How long is the pass?',
+          solution: `d = ${sqrtHTML('(18 - (-12))² + (11 - (-5))²')} = ${sqrtHTML('30² + 16²')} = ${sqrtHTML('1156')} = 34 metres`,
+        },
+        {
+          id: 2,
+          title: '2. Hiking Trails',
+          prompt:
+            'A national park map uses a grid where each square is 500 metres wide. A hiker starts at Base Camp at (-3, 4) and wants to reach Eagle Peak at (5, -2), or take a detour via a waterfall at (5, 4). Question: How much shorter is the direct route to Eagle Peak compared to walking via the waterfall?',
+          solution: `Direct = ${sqrtHTML('8² + (-6)²')} = 10 units (5,000 m). Detour = 8 + 6 = 14 units (7,000 m). Direct route is 4 units = 2,000 metres (2 km) shorter.`,
+        },
+        {
+          id: 3,
+          title: '3. Emergency Drone Delivery',
+          prompt:
+            'A medical supply drone takes off from a hospital at (2, 1) (1 unit = 1 km), flies directly to an accident site at (8, 9), and then flies to a clinic at (-4, 14) to recharge. Question: What is the total straight-line distance the drone flies?',
+          solution: `Leg 1 = ${sqrtHTML('6² + 8²')} = 10 km; Leg 2 = ${sqrtHTML('(-12)² + 5²')} = 13 km. Total distance = 10 + 13 = 23 km.`,
+        },
+        {
+          id: 4,
+          title: '4. Wi-Fi Router Placement',
+          prompt:
+            'On an office blueprint (1 unit = 1 metre), a router is placed at (4, 3) with a maximum reliable signal radius of 15 metres. Two employees sit at Desk A(-7, 12) and Desk B(17, -8). Question: Which employee will get a reliable Wi-Fi signal?',
+          solution: `Desk A: ${sqrtHTML('(-11)² + 9²')} = ${sqrtHTML('202')} ≈ 14.21 m (≤ 15 m, Reliable!). Desk B: ${sqrtHTML('13² + (-11)²')} = ${sqrtHTML('290')} ≈ 17.03 m (> 15 m). Employee at Desk A gets a reliable signal.`,
+        },
+      ];
+
+      const sleighPuzzles = [
+        {
+          id: 'd1',
+          digitLabel: '1st Digit',
+          title: 'Puzzle 1: The Candy Cane Runway (Horizontal Line)',
+          desc: 'Start A(-3, 5) to End B(6, 5). Calculate exact length (km). Use answer directly.',
+          ans: '9',
+          work: 'Horizontal line from x = -3 to x = 6 → length = 9 km (1st Digit = 9)',
+        },
+        {
+          id: 'd2',
+          digitLabel: '2nd Digit',
+          title: 'Puzzle 2: The Elf Elevator Shaft (Vertical Line)',
+          desc: 'Lower Level L(4, -2) to Upper Level U(4, 11). Take the ones digit of your answer.',
+          ans: '3',
+          work: 'Vertical line from y = -2 to y = 11 → length = 13 units (ones digit = 3)',
+        },
+        {
+          id: 'd3',
+          digitLabel: '3rd Digit',
+          title: 'Puzzle 3: The Reindeer Flight Path (Diagonal Line)',
+          desc: 'Dasher D(-4, 2) to Rudolph R(4, 8). Take the ones digit of your answer.',
+          ans: '0',
+          work: `d = ${sqrtHTML('(4 - (-4))² + (8 - 2)²')} = ${sqrtHTML('8² + 6²')} = ${sqrtHTML('100')} = 10 (ones digit = 0)`,
+        },
+        {
+          id: 'd4',
+          digitLabel: '4th Digit',
+          title: 'Puzzle 4: The Elf Workshop Blueprint (Diagonal Line)',
+          desc: 'Corner P(-3, -5) to Corner Q(2, 7). Take the tens digit of your answer.',
+          ans: '1',
+          work: `d = ${sqrtHTML('(2 - (-3))² + (7 - (-5))²')} = ${sqrtHTML('5² + 12²')} = ${sqrtHTML('169')} = 13 (tens digit = 1)`,
+        },
+      ];
+
+      const isRealLife = state.s7Tab === 'reallife';
+      const codeCorrect =
+        state.s7SleighCodes.d1.trim() === '9' &&
+        state.s7SleighCodes.d2.trim() === '3' &&
+        state.s7SleighCodes.d3.trim() === '0' &&
+        state.s7SleighCodes.d4.trim() === '1';
+
+      // Build radar grid lines for Operation Save the Sleigh
+      const radarLines = [];
+      const radarPoints = [];
+      if (state.s7SleighSolved.d1 || state.s7SleighChecked) {
+        radarLines.push({ x1: -3, y1: 5, x2: 6, y2: 5, color: '#dc2626', width: 3 });
+        radarPoints.push({ x: -3, y: 5, label: 'A', color: '#dc2626' }, { x: 6, y: 5, label: 'B', color: '#dc2626' });
+      }
+      if (state.s7SleighSolved.d2 || state.s7SleighChecked) {
+        radarLines.push({ x1: 4, y1: -2, x2: 4, y2: 11, color: '#2563eb', width: 3 });
+        radarPoints.push({ x: 4, y: -2, label: 'L', color: '#2563eb' }, { x: 4, y: 11, label: 'U', color: '#2563eb' });
+      }
+      if (state.s7SleighSolved.d3 || state.s7SleighChecked) {
+        radarLines.push({ x1: -4, y1: 2, x2: 4, y2: 8, color: '#16a34a', width: 3 });
+        radarPoints.push({ x: -4, y: 2, label: 'D', color: '#16a34a' }, { x: 4, y: 8, label: 'R', color: '#16a34a' });
+      }
+      if (state.s7SleighSolved.d4 || state.s7SleighChecked) {
+        radarLines.push({ x1: -3, y1: -5, x2: 2, y2: 7, color: '#9333ea', width: 3 });
+        radarPoints.push({ x: -3, y: -5, label: 'P', color: '#9333ea' }, { x: 2, y: 7, label: 'Q', color: '#9333ea' });
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Worksheets &amp; Handouts</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Classwork Practice Handouts</h2>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="openRealLifeModal()"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition"
+              >
+                📄 Print / Download Handout 1
+              </button>
+              <button
+                type="button"
+                onclick="openSleighModal()"
+                class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold transition"
+              >
+                🎄 Print / Download Handout 2
+              </button>
+            </div>
+          </div>
+
+          <!-- Switcher Tabs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="state.s7Tab='reallife'; renderSlide();"
+              class="p-3 rounded-xl border text-left transition ${
+                isRealLife
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+              }"
+            >
+              <div class="text-xs font-bold uppercase ${isRealLife ? 'text-indigo-200' : 'text-indigo-600'}">Handout 1</div>
+              <div class="font-bold text-sm">Real-Life Distance Applications (4 Problems)</div>
+            </button>
+            <button
+              type="button"
+              onclick="state.s7Tab='sleigh'; renderSlide();"
+              class="p-3 rounded-xl border text-left transition ${
+                !isRealLife
+                  ? 'bg-rose-700 text-white border-rose-700 shadow-sm'
+                  : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+              }"
+            >
+              <div class="text-xs font-bold uppercase ${!isRealLife ? 'text-rose-200' : 'text-rose-600'}">Handout 2</div>
+              <div class="font-bold text-sm">Operation Save the Sleigh (4-Digit Exit Code)</div>
+            </button>
+          </div>
+
+          ${
+            isRealLife
+              ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${realLifeQs
+                .map((q) => {
+                  const isOpen = Boolean(state.s7RealLifeRevealed[q.id]);
+                  return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 flex flex-col justify-between">
+                      <div class="space-y-1">
+                        <div class="font-bold text-sm text-slate-900">${q.title}</div>
+                        <p class="text-xs text-slate-700 leading-relaxed">${q.prompt}</p>
+                      </div>
+                      <div class="pt-1">
+                        <button
+                          type="button"
+                          onclick="state.s7RealLifeRevealed[${q.id}] = !state.s7RealLifeRevealed[${q.id}]; renderSlide();"
+                          class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                            isOpen ? 'bg-slate-200 text-slate-800' : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                          }"
+                        >
+                          ${isOpen ? 'Hide Solution' : 'Reveal Worked Solution'}
+                        </button>
+                        ${
+                          isOpen
+                            ? `<div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 font-mono text-xs text-emerald-950">${q.solution}</div>`
+                            : ''
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          `
+              : `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-7 space-y-2.5">
+                ${sleighPuzzles
+                  .map((pz) => {
+                    const shown = Boolean(state.s7SleighSolved[pz.id]);
+                    return `
+                      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="font-bold text-xs sm:text-sm text-slate-900">${pz.title}</span>
+                          <button
+                            type="button"
+                            onclick="state.s7SleighSolved['${pz.id}'] = !state.s7SleighSolved['${pz.id}']; renderSlide();"
+                            class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white border border-slate-300 hover:bg-rose-50 text-rose-700"
+                          >
+                            ${shown ? 'Hide' : 'Show Working'}
+                          </button>
+                        </div>
+                        <p class="text-xs text-slate-600">${pz.desc}</p>
+                        ${shown ? `<div class="font-mono text-xs bg-emerald-50 border border-emerald-200 rounded p-2 text-emerald-950">${pz.work}</div>` : ''}
+                      </div>
+                    `;
+                  })
+                  .join('')}
+
+                <!-- 4-Digit Exit Code Security Terminal -->
+                <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Security Terminal: Enter 4-Digit Exit Code</div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${['d1', 'd2', 'd3', 'd4']
+                      .map(
+                        (dk, idx) => `
+                      <input
+                        type="text"
+                        maxlength="1"
+                        aria-label="Digit ${idx + 1}"
+                        value="${state.s7SleighCodes[dk]}"
+                        oninput="state.s7SleighCodes['${dk}'] = this.value; state.s7SleighChecked = false;"
+                        class="w-11 h-11 rounded-lg bg-slate-800 border border-slate-600 text-center font-mono font-bold text-lg text-white"
+                      />
+                    `
+                      )
+                      .join('')}
+                    <button
+                      type="button"
+                      onclick="state.s7SleighChecked = true; renderSlide();"
+                      class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                    >
+                      Unlock Sleigh
+                    </button>
+                    ${
+                      state.s7SleighChecked
+                        ? codeCorrect
+                          ? '<span class="text-xs font-bold text-emerald-400">🎉 UNLOCKED! Code: 9301</span>'
+                          : '<span class="text-xs font-bold text-rose-400">❌ Incorrect code — check each segment!</span>'
+                        : ''
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="w-full max-w-[300px]">
+                  ${buildCartesianSVG({
+                    minX: -6,
+                    maxX: 8,
+                    minY: -6,
+                    maxY: 12,
+                    size: 310,
+                    lines: radarLines,
+                    points: radarPoints,
+                  })}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1 text-center">North Pole Radar Grid (-6 ≤ x ≤ 8, -6 ≤ y ≤ 12)</p>
+              </div>
+            </div>
+          `
+          }
+
+          ${renderInlineWhiteboardTrigger('Classwork Whiteboard: Open the blank whiteboard to model any handout question.')}
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 8: CHALLENGE EXAMPLE — FINDING UNKNOWN COORDINATE (PDF Pages 11 & 12)
+     * --------------------------------------------------------------------- */
+    function renderSlide8ChallengeExample() {
+      const steps = [
+        `From A(3, -2) to B(b, 1): x-step = b − 3, y-step = 1 − (-2) = 3`,
+        `∴ ${sqrtHTML('(b − 3)² + 3²')} = ${sqrtHTML('13')}`,
+        `∴ (b − 3)² + 9 = 13   (Square both sides)`,
+        `∴ (b − 3)² = 4`,
+        `∴ b − 3 = ±2   (Take the square root — remember ±!)`,
+        `∴ b = 3 ± 2`,
+        `∴ b = 5 or b = 1`,
+      ];
+
+      const svgHTML = buildCartesianSVG({
+        minX: -2,
+        maxX: 8,
+        minY: -6,
+        maxY: 3,
+        size: 310,
+        circles: [{ x: 3, y: -2, r: Math.sqrt(13), color: '#9333ea' }],
+        lines: [
+          { x1: -2, y1: 1, x2: 8, y2: 1, color: '#94a3b8', width: 1.5, dash: '4,4' },
+          { x1: 3, y1: -2, x2: 1, y2: 1, color: '#2563eb', width: 2.5 },
+          { x1: 3, y1: -2, x2: 5, y2: 1, color: '#0d9488', width: 2.5 },
+        ],
+        points: [
+          { x: 3, y: -2, label: 'A(3,-2)', color: '#dc2626', dx: 6, dy: 12 },
+          { x: 1, y: 1, label: 'B₁(1,1)', color: '#2563eb', dx: -46, dy: -8 },
+          { x: 5, y: 1, label: 'B₂(5,1)', color: '#0d9488', dx: 6, dy: -8 },
+        ],
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Challenge Example</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                Find <span class="font-mono text-purple-700">b</span> given that <span class="text-indigo-600">A(3, -2)</span> and <span class="text-indigo-600">B(b, 1)</span> are <span class="font-mono">${sqrtHTML('13')}</span> units apart.
+              </h2>
+            </div>
+
+            <div class="flex gap-2">
+              <button
+                type="button"
+                onclick="state.chExStep = Math.min(${steps.length}, state.chExStep + 1); renderSlide();"
+                class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow-sm"
+              >
+                + Reveal Next Line (${state.chExStep}/${steps.length})
+              </button>
+              <button
+                type="button"
+                onclick="state.chExStep = 0; renderSlide();"
+                class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-5 space-y-2.5">
+              <div class="max-w-[300px] mx-auto">
+                ${svgHTML}
+              </div>
+              <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 text-xs text-purple-950">
+                <strong>Why two solutions?</strong> A circle of radius ${sqrtHTML('13')} centered at A(3, -2) crosses the horizontal line <span class="font-mono font-bold">y = 1</span> at two points: <strong>(1, 1)</strong> and <strong>(5, 1)</strong>!
+              </div>
+            </div>
+
+            <div class="md:col-span-7 space-y-1.5 font-mono text-xs sm:text-sm">
+              ${steps
+                .map((st, idx) => {
+                  if (idx < state.chExStep) {
+                    const isFinal = idx === steps.length - 1;
+                    return `<div class="px-3.5 py-2 rounded-xl ${
+                      isFinal
+                        ? 'bg-emerald-50 border border-emerald-300 text-emerald-950 font-bold text-base'
+                        : 'bg-slate-50 border border-slate-200 text-slate-900'
+                    }">${st}</div>`;
+                  }
+                  return `
+                    <button
+                      type="button"
+                      onclick="state.chExStep = ${idx + 1}; renderSlide();"
+                      class="w-full text-left px-3.5 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-100/70 hover:bg-purple-50 text-slate-400 text-xs font-sans transition"
+                    >
+                      Click to reveal line ${idx + 1}...
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Challenge Whiteboard: Work through the algebra on the blank board.')}
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 9: CHALLENGE QUESTIONS (a–d) (PDF Pages 13 & 14)
+     * --------------------------------------------------------------------- */
+    function renderSlide9ChallengeQuestions() {
+      const qs = [
+        {
+          id: 'a',
+          prompt: 'a) P(2, 3) and Q(a, -1) are 4 units apart',
+          ansText: 'a = 2',
+          checkFn: (v) => v.replace(/\s+/g, '') === '2' || v.replace(/\s+/g, '') === 'a=2',
+          working: `${sqrtHTML('(a − 2)² + (-1 − 3)²')} = 4  ⇒  (a − 2)² + 16 = 16  ⇒  (a − 2)² = 0  ⇒  a = 2`,
+        },
+        {
+          id: 'b',
+          prompt: 'b) P(-1, 1) and Q(a, -2) are 5 units apart',
+          ansText: 'a = 3 or -5',
+          checkFn: (v) => {
+            const s = v.toLowerCase();
+            return s.includes('3') && s.includes('-5');
+          },
+          working: `${sqrtHTML('(a + 1)² + (-3)²')} = 5  ⇒  (a + 1)² + 9 = 25  ⇒  (a + 1)² = 16  ⇒  a + 1 = ±4  ⇒  a = 3 or -5`,
+        },
+        {
+          id: 'c',
+          prompt: `c) X(a, a) is ${sqrtHTML('8')} units from the origin`,
+          ansText: 'a = ±2 (2 or -2)',
+          checkFn: (v) => {
+            const s = v.toLowerCase();
+            return s.includes('±2') || s.includes('+-2') || (s.includes('2') && s.includes('-2'));
+          },
+          working: `${sqrtHTML('a² + a²')} = ${sqrtHTML('8')}  ⇒  2a² = 8  ⇒  a² = 4  ⇒  a = ±2`,
+        },
+        {
+          id: 'd',
+          prompt: 'd) A(0, a) is equidistant from P(3, -3) and Q(-2, 2)',
+          ansText: 'a = -1',
+          checkFn: (v) => v.replace(/\s+/g, '') === '-1' || v.replace(/\s+/g, '') === 'a=-1',
+          working: `AP² = AQ²  ⇒  3² + (-3 − a)² = (-2)² + (2 − a)²  ⇒  18 + 6a = 8 − 4a  ⇒  10a = -10  ⇒  a = -1`,
+        },
+      ];
+
+      return `
+        <div class="space-y-4">
+          <div class="border-b border-slate-200 pb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Challenge Practice</span>
+            <h2 class="text-2xl font-extrabold text-slate-900">Find <span class="font-mono text-purple-700">a</span> Given That:</h2>
+          </div>
+
+          <div class="space-y-3">
+            ${qs
+              .map((q) => {
+                const isShown = Boolean(state.chQRevealed[q.id]);
+                const val = state.chQInputs[q.id];
+                const ok = state.chQChecked && q.checkFn(val);
+
+                return `
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div class="font-semibold text-sm sm:text-base text-slate-900">${q.prompt}</div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-1.5 font-mono text-xs sm:text-sm bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
+                          <span class="font-bold text-purple-700">a =</span>
+                          <input
+                            type="text"
+                            placeholder="e.g. 3 or -5"
+                            value="${val}"
+                            oninput="state.chQInputs['${q.id}'] = this.value; state.chQChecked = false;"
+                            class="w-28 focus:outline-none text-slate-900"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onclick="state.chQRevealed['${q.id}'] = !state.chQRevealed['${q.id}']; renderSlide();"
+                          class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                            isShown ? 'bg-slate-200 text-slate-800' : 'bg-purple-600 text-white hover:bg-purple-700'
+                          }"
+                        >
+                          ${isShown ? 'Hide Working' : 'Reveal Working'}
+                        </button>
+                        ${
+                          state.chQChecked
+                            ? ok
+                              ? '<span class="text-xs font-bold text-emerald-600">✅</span>'
+                              : '<span class="text-xs font-bold text-rose-600">❌</span>'
+                            : ''
+                        }
+                      </div>
+                    </div>
+
+                    ${
+                      isShown
+                        ? `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 font-mono text-xs text-emerald-950"><strong>${q.ansText}</strong> — ${q.working}</div>`
+                        : ''
+                    }
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onclick="state.chQChecked = true; renderSlide();"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition shadow-sm"
+            >
+              Check My Answers
+            </button>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Challenge Whiteboard: Open the blank board to solve parts (a)–(d).')}
+        </div>
+      `;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SLIDE 10: HOMEWORK HANDOUT — BRONZE, SILVER, GOLD (PDF Page 15 + DOCX)
+     * --------------------------------------------------------------------- */
+    function renderSlide10Homework() {
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Homework — Handout</span>
+              <h2 class="text-2xl font-extrabold text-slate-900">Distance Between Coordinate Points</h2>
+              <p class="text-xs sm:text-sm text-slate-600"><strong>Instructions:</strong> You should answer any <strong>two</strong> sections.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="openHomeworkBsgModal()"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm"
+              >
+                🖨️ Print / Download Homework Sheet
+              </button>
+              <button
+                type="button"
+                onclick="state.hwkShowSolutions = !state.hwkShowSolutions; renderSlide();"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                  state.hwkShowSolutions
+                    ? 'bg-slate-200 text-slate-800 hover:bg-slate-300'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                ${state.hwkShowSolutions ? 'Hide Solutions' : 'Reveal Solutions'}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- BRONZE -->
+            <div class="bg-amber-50/70 border border-amber-300 rounded-2xl p-4 space-y-2.5">
+              <div class="inline-block px-2.5 py-0.5 rounded-md bg-amber-700 text-white text-xs font-extrabold uppercase tracking-wider">
+                🥉 Bronze
+              </div>
+              <p class="text-xs font-semibold text-slate-800">Find the distance between the following pairs of coordinates:</p>
+              <ol class="space-y-1.5 font-mono text-xs text-slate-800 list-[lower-alpha] list-inside">
+                <li>(2, 5) and (10, 8) ${state.hwkShowSolutions ? `<span class="text-emerald-700 font-bold">→ ${sqrtHTML('73')} ≈ 8.54</span>` : ''}</li>
+                <li>(6, 4) and (0, 9) ${state.hwkShowSolutions ? `<span class="text-emerald-700 font-bold">→ ${sqrtHTML('61')} ≈ 7.81</span>` : ''}</li>
+                <li>(3, 6) and (-2, -2) ${state.hwkShowSolutions ? `<span class="text-emerald-700 font-bold">→ ${sqrtHTML('89')} ≈ 9.43</span>` : ''}</li>
+                <li>(12, -5) and (0, 5) ${state.hwkShowSolutions ? `<span class="text-emerald-700 font-bold">→ ${sqrtHTML('244')} ≈ 15.62</span>` : ''}</li>
+              </ol>
+            </div>
+
+            <!-- SILVER -->
+            <div class="bg-slate-100/90 border border-slate-300 rounded-2xl p-4 space-y-2.5">
+              <div class="inline-block px-2.5 py-0.5 rounded-md bg-slate-600 text-white text-xs font-extrabold uppercase tracking-wider">
+                🥈 Silver
+              </div>
+              <ol class="space-y-2 text-xs text-slate-800 list-decimal list-inside">
+                <li>
+                  The vertices of a quadrilateral DEFG are <strong>D(3, -2)</strong>, <strong>E(0, -3)</strong>, <strong>F(-2, 3)</strong> and <strong>G(4, 1)</strong>.
+                  <div class="pl-4 pt-1 space-y-0.5">
+                    <div>a) Find the length of each side of the quadrilateral.</div>
+                    <div>b) What type of quadrilateral is DEFG?</div>
+                  </div>
+                  ${
+                    state.hwkShowSolutions
+                      ? `<div class="mt-1 font-mono text-[11px] bg-emerald-50 border border-emerald-200 rounded p-2 text-emerald-950">a) DE = ${sqrtHTML('10')}, EF = ${sqrtHTML('40')}, FG = ${sqrtHTML('40')}, GD = ${sqrtHTML('10')}<br/>b) Kite (two pairs of adjacent equal sides)</div>`
+                      : ''
+                  }
+                </li>
+                <li>
+                  Show that the triangle formed by the points <strong>(-3, -2)</strong>, <strong>(2, -7)</strong> and <strong>(-2, 5)</strong> is isosceles.
+                  ${
+                    state.hwkShowSolutions
+                      ? `<div class="mt-1 font-mono text-[11px] bg-emerald-50 border border-emerald-200 rounded p-2 text-emerald-950">Sides: ${sqrtHTML('50')}, ${sqrtHTML('50')}, ${sqrtHTML('160')} → 2 equal sides ⇒ Isosceles.</div>`
+                      : ''
+                  }
+                </li>
+              </ol>
+            </div>
+
+            <!-- GOLD -->
+            <div class="bg-yellow-50/80 border border-yellow-400 rounded-2xl p-4 space-y-2.5">
+              <div class="inline-block px-2.5 py-0.5 rounded-md bg-yellow-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider">
+                🥇 Gold
+              </div>
+              <ol class="space-y-2 text-xs text-slate-800 list-decimal list-inside">
+                <li>
+                  Calculate the area of the right-angled triangle formed by the points <strong>A(1, 3)</strong>, <strong>B(2, 5)</strong> and <strong>C(5, 1)</strong>.
+                  ${
+                    state.hwkShowSolutions
+                      ? `<div class="mt-1 font-mono text-[11px] bg-emerald-50 border border-emerald-200 rounded p-2 text-emerald-950">AB = ${sqrtHTML('5')}, AC = ${sqrtHTML('20')}, BC = 5. Area = ½(${sqrtHTML('5')})(${sqrtHTML('20')}) = 5 sq. units.</div>`
+                      : ''
+                  }
+                </li>
+                <li>
+                  A triangle has one vertex at <strong>(3, 3)</strong>, a second at <strong>(5, 7)</strong> and the third is <strong>6 units vertically above the midpoint</strong> of the first two coordinates. Find the area and perimeter of the triangle.
+                  ${
+                    state.hwkShowSolutions
+                      ? `<div class="mt-1 font-mono text-[11px] bg-emerald-50 border border-emerald-200 rounded p-2 text-emerald-950">Midpoint = (4, 5) → 3rd vertex = (4, 11).<br/>Perimeter = ${sqrtHTML('20')} + ${sqrtHTML('65')} + ${sqrtHTML('17')} ≈ 16.66 units; Area = 6 sq. units.</div>`
+                      : ''
+                  }
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          ${renderInlineWhiteboardTrigger('Homework Whiteboard: Use the blank board for worked examples.')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 6. PRINTABLE / DOWNLOADABLE WORKSHEET MODALS
+     *************************************************************************/
+    function openResourceModal(title, filename, bodyHTML) {
+      document.getElementById('modal-title').textContent = title;
+      state.modalFilename = filename;
+      document.getElementById('printable-modal-area').innerHTML = bodyHTML;
+      document.getElementById('resource-modal').classList.remove('hidden');
+    }
+
+    function closeResourceModal() {
+      document.getElementById('resource-modal').classList.add('hidden');
+    }
+
+    function openRealLifeModal() {
+      const html = `
+        <div class="border-b-2 border-slate-800 pb-3 flex justify-between items-end">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Coordinate Geometry &amp; Pythagoras' Theorem</div>
+            <h3 class="text-2xl font-extrabold">Real-Life Distance Applications</h3>
+            <p class="text-xs text-slate-600 mt-1">Distance Formula: <span class="font-mono font-bold">d = ${sqrtHTML('(x₂ − x₁)² + (y₂ − y₁)²')}</span></p>
+          </div>
+          <div class="text-xs font-mono">Name: ______________________</div>
+        </div>
+        <div class="space-y-5 text-sm">
+          <div class="border border-slate-300 rounded-xl p-4 space-y-6">
+            <div><strong>1. Football (Soccer) Tactical Analysis</strong><br/>During a match, a sports analyst tracks players on a coordinate grid where (0, 0) is the centre spot and each unit equals 1 metre. A midfielder at (-12, -5) passes the ball to a winger at (18, 11).<br/><strong>Question:</strong> How long is the pass?</div>
+            <div class="h-16 border-t border-dashed border-slate-300 pt-1 text-xs text-slate-400 font-mono">WORKING:</div>
+          </div>
+          <div class="border border-slate-300 rounded-xl p-4 space-y-6">
+            <div><strong>2. Hiking Trails</strong><br/>A national park map uses a grid where each square is 500 metres wide. A hiker starts at the Base Camp at (-3, 4) and wants to reach Eagle Peak at (5, -2). A ranger station is located directly on a straight line between the two, or the hiker can take a detour via a waterfall at (5, 4).<br/><strong>Question:</strong> How much shorter is the direct route to Eagle Peak compared to walking via the waterfall?</div>
+            <div class="h-16 border-t border-dashed border-slate-300 pt-1 text-xs text-slate-400 font-mono">WORKING:</div>
+          </div>
+          <div class="border border-slate-300 rounded-xl p-4 space-y-6">
+            <div><strong>3. Emergency Drone Delivery</strong><br/>A medical supply drone takes off from a hospital located at coordinates (2, 1) on a city grid map, where each grid unit represents 1 km. It needs to fly directly to an accident site at (8, 9) to deliver a first-aid kit, and then fly to a clinic at (-4, 14) to recharge.<br/><strong>Question:</strong> What is the total straight-line distance the drone flies?</div>
+            <div class="h-16 border-t border-dashed border-slate-300 pt-1 text-xs text-slate-400 font-mono">WORKING:</div>
+          </div>
+          <div class="border border-slate-300 rounded-xl p-4 space-y-6">
+            <div><strong>4. Wi-Fi Router Placement</strong><br/>An architect is placing a wireless router in a large open-plan office. On the blueprint (where 1 unit = 1 metre), the router is placed at (4, 3). The router has a maximum reliable signal radius of 15 metres. Two employees sit at Desk A(-7, 12) and Desk B(17, -8).<br/><strong>Question:</strong> Which employee will get a reliable Wi-Fi signal?</div>
+            <div class="h-16 border-t border-dashed border-slate-300 pt-1 text-xs text-slate-400 font-mono">WORKING:</div>
+          </div>
+        </div>
+      `;
+      openResourceModal('Real-Life Distance Applications (Handout 1)', 'Real_Life_Distance_Applications.html', html);
+    }
+
+    function openSleighModal() {
+      const gridSVG = buildCartesianSVG({ minX: -6, maxX: 8, minY: -6, maxY: 12, size: 320 });
+      const html = `
+        <div class="border-b-2 border-rose-700 pb-3">
+          <h3 class="text-2xl font-extrabold text-rose-800">Operation Save the Sleigh</h3>
+          <p class="text-xs text-slate-700 mt-1">Mission Briefing: Plot each segment on the North Pole Radar Grid and calculate the exact length of each line segment to reveal the 4-Digit Exit Code. Formula: <span class="font-mono font-bold">d = ${sqrtHTML('(x₂ − x₁)² + (y₂ − y₁)²')}</span></p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start text-xs sm:text-sm">
+          <div class="md:col-span-7 space-y-3">
+            <div class="border border-slate-300 rounded-xl p-3 space-y-4">
+              <div><strong>Puzzle 1: The Candy Cane Runway (Horizontal Line)</strong> — A(-3, 5) to B(6, 5). Calculate exact length (km). Use answer directly for 1st Digit.</div>
+              <div class="text-right font-mono font-bold">1st Digit: [ ____ ]</div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-3 space-y-4">
+              <div><strong>Puzzle 2: The Elf Elevator Shaft (Vertical Line)</strong> — L(4, -2) to U(4, 11). Take the <em>ones digit</em> of your answer for 2nd Digit.</div>
+              <div class="text-right font-mono font-bold">2nd Digit: [ ____ ]</div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-3 space-y-4">
+              <div><strong>Puzzle 3: The Reindeer Flight Path (Diagonal Line)</strong> — Dasher D(-4, 2) to Rudolph R(4, 8). Take the <em>ones digit</em> of your answer for 3rd Digit.</div>
+              <div class="text-right font-mono font-bold">3rd Digit: [ ____ ]</div>
+            </div>
+            <div class="border border-slate-300 rounded-xl p-3 space-y-4">
+              <div><strong>Puzzle 4: The Elf Workshop Blueprint (Diagonal Line)</strong> — Corner P(-3, -5) to Corner Q(2, 7). Take the <em>tens digit</em> of your answer for 4th Digit.</div>
+              <div class="text-right font-mono font-bold">4th Digit: [ ____ ]</div>
+            </div>
+          </div>
+          <div class="md:col-span-5 flex flex-col items-center">
+            ${gridSVG}
+            <div class="mt-2 text-xs font-mono text-slate-600">Exit Code: [ ___ ] [ ___ ] [ ___ ] [ ___ ]</div>
+          </div>
+        </div>
+      `;
+      openResourceModal('Operation Save the Sleigh (Handout 2)', 'Operation_Save_The_Sleigh.html', html);
+    }
+
+    function openHomeworkBsgModal() {
+      const html = `
+        <div class="border-b-2 border-slate-800 pb-3 flex justify-between items-end">
+          <div>
+            <h3 class="text-2xl font-extrabold">Homework: Distance Between Coordinate Points</h3>
+            <p class="text-xs text-slate-600 mt-1"><strong>Instructions:</strong> You should answer any <strong>two</strong> sections.</p>
+          </div>
+          <div class="text-xs font-mono">Name: ______________________</div>
+        </div>
+        <div class="space-y-4 text-sm">
+          <div class="border border-slate-300 rounded-xl p-4 space-y-2">
+            <div class="font-extrabold uppercase text-amber-800">BRONZE</div>
+            <p>Find the distance between the following pairs of coordinates:</p>
+            <ol class="list-[lower-alpha] list-inside font-mono space-y-1 pl-2">
+              <li>(2, 5) and (10, 8)</li>
+              <li>(6, 4) and (0, 9)</li>
+              <li>(3, 6) and (-2, -2)</li>
+              <li>(12, -5) and (0, 5)</li>
+            </ol>
+          </div>
+          <div class="border border-slate-300 rounded-xl p-4 space-y-2">
+            <div class="font-extrabold uppercase text-slate-700">SILVER</div>
+            <ol class="list-decimal list-inside space-y-2 pl-2">
+              <li>The vertices of a quadrilateral DEFG are D(3, -2), E(0, -3), F(-2, 3) and G(4, 1).<br/>a) Find the length of each side of the quadrilateral.<br/>b) What type of quadrilateral is DEFG?</li>
+              <li>Show that the triangle formed by the points (-3, -2), (2, -7) and (-2, 5) is isosceles.</li>
+            </ol>
+          </div>
+          <div class="border border-slate-300 rounded-xl p-4 space-y-2">
+            <div class="font-extrabold uppercase text-yellow-700">GOLD</div>
+            <ol class="list-decimal list-inside space-y-2 pl-2">
+              <li>Calculate the area of the right angled triangle formed by the points A(1, 3), B(2, 5) and C(5, 1).</li>
+              <li>A triangle has one vertex at (3, 3), a second at (5, 7) and the third is 6 units vertically above the midpoint of the first two coordinates. Find the area and perimeter of the triangle.</li>
+            </ol>
+          </div>
+        </div>
+      `;
+      openResourceModal('Homework: Bronze, Silver & Gold', 'Homework_Distance_Bronze_Silver_Gold.html', html);
+    }
+
+    function downloadCurrentModalHTML() {
+      const areaHTML = document.getElementById('printable-modal-area').innerHTML;
+      const standalone = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${state.modalFilename.replace('.html', '')}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    .math-sqrt { display: inline-flex; align-items: stretch; vertical-align: baseline; line-height: 1.18; margin-top: 0.08em; }
+    .math-sqrt-hook { width: 0.68em; flex-shrink: 0; overflow: visible; }
+    .math-radicand { border-top: 0.095em solid currentColor; padding-top: 0.08em; padding-left: 0.1em; padding-right: 0.16em; display: inline-flex; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body class="p-6 sm:p-10 max-w-4xl mx-auto font-sans text-slate-900 bg-white space-y-5">
+  ${areaHTML}
+</body>
+</html>`;
+
+      const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = state.modalFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /*************************************************************************
+     * 7. SLIDE NAVIGATION & INITIALIZATION
+     *************************************************************************/
+    function goToSlide(index) {
+      if (index >= 0 && index < SLIDE_TITLES.length) {
+        currentSlide = index;
+        renderSlide();
+      }
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    function renderDots() {
+      const container = document.getElementById('slide-dots');
+      container.innerHTML = SLIDE_TITLES.map((title, idx) => {
+        const active = idx === currentSlide;
+        return `
+          <button
+            type="button"
+            title="${title}"
+            aria-label="Go to ${title}"
+            onclick="goToSlide(${idx})"
+            class="h-2.5 rounded-full transition-all ${
+              active ? 'w-7 bg-indigo-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (!document.getElementById('resource-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeResourceModal();
+        return;
+      }
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const select = document.getElementById('slide-jump');
+      select.innerHTML = SLIDE_TITLES.map((t, idx) => `<option value="${idx}">${t}</option>`).join('');
+      initWhiteboardEvents();
+      updateWbToolbarStyles();
+      renderSlide();
+    });
+  </script>
+</body>
+</html>
