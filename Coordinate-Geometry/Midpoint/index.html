@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grade 9 Coordinate Geometry — Midpoint of a Line Segment</title>
+<style>
+  :root {
+    --bg-canvas: #0f172a;
+    --slide-bg: #ffffff;
+    --surface-subtle: #f8fafc;
+    --surface-muted: #f1f5f9;
+    --border-light: #e2e8f0;
+    --border-mid: #cbd5e1;
+    --navy: #0f172a;
+    --navy-mid: #1e293b;
+    --primary: #1d4ed8;
+    --primary-light: #eff6ff;
+    --primary-border: #bfdbfe;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --teal-border: #99f6e4;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --amber-border: #fde68a;
+    --emerald: #059669;
+    --emerald-light: #ecfdf5;
+    --emerald-border: #a7f3d0;
+    --rose: #dc2626;
+    --text-main: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --shadow-lg: 0 20px 45px -15px rgba(15, 23, 42, 0.35);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-canvas);
+    color: var(--text-main);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    height: 54px;
+    background: #0b1120;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    color: #f8fafc;
+    flex-shrink: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .slide-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 58vw;
+    padding: 4px 0;
+  }
+
+  .pill-btn {
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .pill-btn:hover {
+    background: #334155;
+    color: #f8fafc;
+  }
+
+  .pill-btn.active {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: #334155;
+    border-color: #475569;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .slide-counter {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    min-width: 52px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Progress Strip */
+  .progress-track {
+    height: 3px;
+    background: #1e293b;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #14b8a6);
+    width: 14.28%;
+    transition: width 0.25s ease;
+  }
+
+  /* Main Deck Viewport */
+  .deck-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 24px;
+    overflow: hidden;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1280px;
+    height: 100%;
+    max-height: 785px;
+    background: var(--slide-bg);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    padding: 26px 34px;
+    flex-direction: column;
+    overflow-y: auto;
+    position: relative;
+    animation: fadeSlide 0.22s ease-out;
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0.45; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Slide Header */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .slide-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+  }
+
+  .tag-starter { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber-border); }
+  .tag-concept { background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-border); }
+  .tag-example { background: var(--teal-light); color: var(--teal); border: 1px solid var(--teal-border); }
+  .tag-practice { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+  .tag-hwk { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+
+  .slide-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+
+  .formula-pill {
+    background: var(--navy);
+    color: #ffffff;
+    padding: 8px 18px;
+    border-radius: 11px;
+    font-size: 1.02rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Math Typography & True Subscripts / Superscripts */
+  .math {
+    font-family: "Times New Roman", Georgia, Cambria, serif;
+    font-size: 1.08em;
+  }
+
+  .math var, .var {
+    font-style: italic;
+    font-family: "Times New Roman", Georgia, Cambria, serif;
+  }
+
+  sub {
+    font-size: 0.68em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+    bottom: -0.26em;
+    font-style: normal;
+    font-weight: 700;
+    margin-left: 1px;
+  }
+
+  sup {
+    font-size: 0.68em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+    top: -0.45em;
+    font-style: normal;
+    font-weight: 700;
+    margin-left: 1px;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+    font-size: 0.92em;
+    line-height: 1.15;
+  }
+
+  .frac > span:first-child {
+    border-bottom: 1.6px solid currentColor;
+    padding: 0 5px 2px 5px;
+  }
+
+  .frac > span:last-child {
+    padding: 2px 5px 0 5px;
+  }
+
+  .sqrt {
+    display: inline-flex;
+    align-items: stretch;
+  }
+
+  .sqrt-rad {
+    font-size: 1.15em;
+    line-height: 1;
+    margin-right: 1px;
+  }
+
+  .sqrt-body {
+    border-top: 1.6px solid currentColor;
+    padding: 0 3px;
+  }
+
+  /* Prompt Cards */
+  .prompt-box {
+    background: var(--surface-subtle);
+    border: 1.5px solid var(--border-light);
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .prompt-box.amber {
+    border-left-color: var(--amber);
+    background: #fffdf7;
+  }
+
+  .prompt-box.teal {
+    border-left-color: var(--teal);
+  }
+
+  /* Grid Layouts */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .example-card {
+    background: var(--surface-subtle);
+    border: 1.5px solid var(--border-light);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .example-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .example-label {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .coord-chip {
+    background: #ffffff;
+    border: 1.5px solid var(--primary-border);
+    color: var(--primary);
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 1.08rem;
+  }
+
+  /* Collapsible Whiteboard Component */
+  .wb-wrapper {
+    border: 1.5px solid #94a3b8;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.22s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wb-header {
+    background: var(--surface-muted);
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-mid);
+    flex-wrap: wrap;
+  }
+
+  .wb-wrapper.collapsed .wb-header {
+    border-bottom: none;
+  }
+
+  .wb-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--navy-mid);
+  }
+
+  .wb-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  .wb-wrapper.collapsed .wb-status-dot {
+    background: var(--text-muted);
+  }
+
+  .wb-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .wb-wrapper.collapsed .wb-tools .draw-tool {
+    display: none;
+  }
+
+  .swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1.5px #94a3b8;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .swatch.active {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 2px #0f172a;
+  }
+
+  .wb-btn {
+    background: #ffffff;
+    border: 1px solid #94a3b8;
+    color: var(--navy-mid);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .wb-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .wb-btn.active-tool {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+
+  .wb-toggle-btn {
+    background: var(--primary-light);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .wb-toggle-btn:hover {
+    background: #dbeafe;
+  }
+
+  .wb-body {
+    position: relative;
+    width: 100%;
+    height: 235px;
+    background: #ffffff;
+    transition: height 0.22s ease;
+  }
+
+  .wb-body.wb-small {
+    height: 215px;
+  }
+
+  .wb-body.wb-large {
+    height: 280px;
+  }
+
+  .wb-wrapper.collapsed .wb-body {
+    height: 0 !important;
+    overflow: hidden;
+  }
+
+  /* Two-layer canvas: bottom for coordinate grid & axes, top for erasable ink */
+  .wb-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .wb-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+    background: transparent;
+  }
+
+  /* Reveal Solution Controls & Panels */
+  .action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .reveal-btn {
+    background: linear-gradient(135deg, #059669, #0d9488);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 16px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    transition: all 0.16s ease;
+  }
+
+  .reveal-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .reveal-btn.revealed {
+    background: #334155;
+    box-shadow: none;
+  }
+
+  .solution-box {
+    display: none;
+    background: var(--emerald-light);
+    border: 1.5px solid var(--emerald-border);
+    border-left: 5px solid var(--emerald);
+    border-radius: 11px;
+    padding: 12px 16px;
+    margin-top: 8px;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: #064e3b;
+    animation: fadeSlide 0.2s ease-out;
+  }
+
+  .solution-box.visible {
+    display: block;
+  }
+
+  .sol-step {
+    margin-bottom: 4px;
+  }
+
+  .sol-final {
+    display: inline-block;
+    margin-top: 6px;
+    background: #ffffff;
+    border: 1.5px solid #34d399;
+    color: #065f46;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 7px;
+  }
+
+  /* Hero Title Slide Styling */
+  .hero-slide {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #0f766e 100%);
+    color: #ffffff;
+    justify-content: space-between;
+    padding: 40px 48px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-size: 2.85rem;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-subtitle {
+    font-size: 1.2rem;
+    color: #cbd5e1;
+    max-width: 720px;
+    line-height: 1.5;
+  }
+
+  .obj-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 24px;
+  }
+
+  .obj-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .obj-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+
+  .obj-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+    color: #f8fafc;
+  }
+
+  .obj-card p {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  /* Formula Highlight Box on Slide 3 */
+  .formula-card {
+    background: linear-gradient(135deg, #eff6ff, #f0fdfa);
+    border: 2px solid #93c5fd;
+    border-radius: 16px;
+    padding: 20px 22px;
+    text-align: center;
+  }
+
+  .formula-card-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+
+  .formula-main {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 10px 0;
+  }
+
+  /* Handout Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .app-tab {
+    background: var(--surface-muted);
+    border: 1.5px solid var(--border-light);
+    color: var(--text-secondary);
+    border-radius: 9px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .app-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  .app-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .app-panel.active {
+    display: flex;
+  }
+
+  /* Homework Grid on Slide 7 */
+  .hwk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .hwk-item {
+    background: var(--surface-subtle);
+    border: 1.5px solid var(--border-light);
+    border-radius: 12px;
+    padding: 12px 15px;
+    font-size: 0.91rem;
+    line-height: 1.44;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hwk-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hwk-qnum {
+    display: inline-block;
+    background: var(--navy);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 5px;
+  }
+
+  .hwk-badge {
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .hwk-badge.easy {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .hwk-badge.easy-med {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+
+  .hwk-badge.medium {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+
+  .hwk-badge.med-hard {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+  }
+
+  .hwk-ans-strip {
+    display: none;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed #cbd5e1;
+    color: #065f46;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .hwk-ans-strip.visible {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">GRADE 9</span>
+      <span>Coordinate Geometry: The Midpoint</span>
+    </div>
+
+    <div class="slide-pills" id="slidePills"></div>
+
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">◀ Prev</button>
+      <span class="slide-counter" id="slideCounter">1 / 7</span>
+      <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next ▶</button>
+      <button class="nav-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Presentation Stage -->
+  <main class="deck-stage">
+
+    <!-- SLIDE 1: STARTER -->
+    <section class="slide active" data-title="1. Starter">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag tag-starter">Starter • Prior Knowledge</span>
+          <h1 class="slide-title">Distance Between Two Points</h1>
+        </div>
+        <div class="formula-pill">
+          <span>Recall:</span>
+          <span class="math"><span class="var">d</span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">(<span class="var">x</span><sub>2</sub> − <span class="var">x</span><sub>1</sub>)<sup>2</sup> + (<span class="var">y</span><sub>2</sub> − <span class="var">y</span><sub>1</sub>)<sup>2</sup></span></span></span>
+        </div>
+      </div>
+
+      <div class="prompt-box amber">
+        <strong>Problem:</strong> <span class="math"><span class="var">AB</span></span> is a line segment joining the points
+        <span class="math"><strong><span class="var">A</span>(−2, 3)</strong></span> and <span class="math"><strong><span class="var">B</span>(4, 5)</strong></span>.
+        Find the length of <span class="math"><span class="var">AB</span></span>. Write your answer in <strong>simplified surd form</strong>.
+      </div>
+
+      <!-- Collapsible Whiteboard with Coordinate Grid (collapses automatically when solution is revealed) -->
+      <div class="wb-wrapper" id="wb-starter">
+        <div class="wb-header">
+          <div class="wb-title-group">
+            <span class="wb-status-dot"></span>
+            <span>Interactive Whiteboard — Starter Working (1 square = 1 unit)</span>
+          </div>
+          <div class="wb-tools" data-target="canvas-starter"></div>
+        </div>
+        <div class="wb-body wb-large">
+          <canvas class="wb-bg-canvas" id="bg-canvas-starter"></canvas>
+          <canvas class="wb-canvas" id="canvas-starter"></canvas>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="reveal-btn" id="btn-sol-starter" onclick="toggleSolution('sol-starter', 'wb-starter', this)">
+          <span>👁 Reveal Full Worked Solution</span>
+        </button>
+        <span style="font-size:0.84rem; color:var(--text-muted);">Revealing the solution automatically collapses the whiteboard above.</span>
+      </div>
+
+      <div class="solution-box" id="sol-starter">
+        <div class="sol-step"><strong>Step 1 — Identify coordinates:</strong> <span class="math">(<span class="var">x</span><sub>1</sub>, <span class="var">y</span><sub>1</sub>) = (−2, 3)</span> and <span class="math">(<span class="var">x</span><sub>2</sub>, <span class="var">y</span><sub>2</sub>) = (4, 5)</span></div>
+        <div class="sol-step"><strong>Step 2 — Substitute into distance formula:</strong>
+          <span class="math"><span class="var">AB</span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">(4 − (−2))<sup>2</sup> + (5 − 3)<sup>2</sup></span></span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">6<sup>2</sup> + 2<sup>2</sup></span></span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">36 + 4</span></span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">40</span></span></span>
+        </div>
+        <div class="sol-step"><strong>Step 3 — Simplify the surd:</strong>
+          <span class="math"><span class="var">AB</span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">4 × 10</span></span> = <strong>2√10</strong> units</span>
+        </div>
+        <div class="sol-final">Final Answer: AB = 2√10</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: TITLE SLIDE -->
+    <section class="slide hero-slide" data-title="2. Midpoint Intro">
+      <div>
+        <div class="hero-badge">Grade 9 Mathematics • Coordinate Geometry</div>
+        <h1 class="hero-title">Midpoint of a Line Segment</h1>
+        <p class="hero-subtitle">
+          Finding the exact halfway point between two coordinates on the Cartesian plane, and working backwards to find a missing endpoint.
+        </p>
+      </div>
+
+      <div class="obj-grid">
+        <div class="obj-card">
+          <div class="obj-num">1</div>
+          <h3>Visualise Halfway</h3>
+          <p>Understand the midpoint of a line segment as the average (mean) of its <span class="math"><span class="var">x</span></span>-coordinates and the average of its <span class="math"><span class="var">y</span></span>-coordinates.</p>
+        </div>
+        <div class="obj-card">
+          <div class="obj-num">2</div>
+          <h3>Apply the Formula</h3>
+          <p>Calculate the midpoint <span class="math"><span class="var">M</span></span> accurately for positive, negative, and fractional coordinates.</p>
+        </div>
+        <div class="obj-card">
+          <div class="obj-num">3</div>
+          <h3>Find Missing Endpoints</h3>
+          <p>Use the midpoint formula in reverse to find an unknown endpoint in geometry and real-life navigation problems.</p>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.16); padding-top:16px; font-size:0.9rem; color:#94a3b8;">
+        <span>Use <strong>← / →</strong> arrow keys or top pills to navigate slides</span>
+        <span>Coordinate grids &amp; collapsible whiteboards included on worked examples</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CONCEPT & FORMULA -->
+    <section class="slide" data-title="3. Formula">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag tag-concept">Core Concept &amp; Formula</span>
+          <h1 class="slide-title">How Do We Find the Midpoint?</h1>
+        </div>
+        <button class="wb-btn wb-toggle-btn" id="gridHintBtn" onclick="toggleDiagramHints()">Toggle Step-by-Step Grid Hints</button>
+      </div>
+
+      <div class="concept-grid">
+        <!-- SVG Diagram matching Page 3 of 01_Midpoints.pdf -->
+        <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:14px; padding:12px; display:flex; justify-content:center;">
+          <svg id="conceptSvg" viewBox="0 0 430 275" width="100%" style="max-height:245px;">
+            <!-- Grid lines -->
+            <g stroke="#bae6fd" stroke-width="1.3">
+              <line x1="40" y1="25" x2="40" y2="250"/>
+              <line x1="95" y1="25" x2="95" y2="250"/>
+              <line x1="150" y1="25" x2="150" y2="250"/>
+              <line x1="205" y1="25" x2="205" y2="250"/>
+              <line x1="260" y1="25" x2="260" y2="250"/>
+              <line x1="315" y1="25" x2="315" y2="250"/>
+              <line x1="370" y1="25" x2="370" y2="250"/>
+
+              <line x1="20" y1="45" x2="410" y2="45"/>
+              <line x1="20" y1="90" x2="410" y2="90"/>
+              <line x1="20" y1="135" x2="410" y2="135"/>
+              <line x1="20" y1="180" x2="410" y2="180"/>
+              <line x1="20" y1="225" x2="410" y2="225"/>
+            </g>
+
+            <!-- Axes -->
+            <g stroke="#0f172a" stroke-width="2.2">
+              <line x1="95" y1="255" x2="95" y2="20"/>
+              <polygon points="95,14 90,24 100,24" fill="#0f172a"/>
+              <polygon points="95,261 90,251 100,251" fill="#0f172a"/>
+              <line x1="18" y1="225" x2="412" y2="225"/>
+              <polygon points="418,225 408,220 408,230" fill="#0f172a"/>
+              <polygon points="12,225 22,220 22,230" fill="#0f172a"/>
+            </g>
+
+            <!-- Axis Labels -->
+            <text x="106" y="28" font-family="Georgia, serif" font-style="italic" font-size="17" font-weight="bold" fill="#0f172a">y</text>
+            <text x="405" y="246" font-family="Georgia, serif" font-style="italic" font-size="17" font-weight="bold" fill="#0f172a">x</text>
+            <text x="76" y="244" font-family="Georgia, serif" font-size="15" fill="#0f172a">O</text>
+            <text x="201" y="244" font-family="Georgia, serif" font-size="15" fill="#0f172a">2</text>
+            <text x="311" y="244" font-family="Georgia, serif" font-size="15" fill="#0f172a">4</text>
+            <text x="78" y="140" font-family="Georgia, serif" font-size="15" fill="#0f172a">2</text>
+            <text x="78" y="50" font-family="Georgia, serif" font-size="15" fill="#0f172a">4</text>
+
+            <!-- Right-triangle dashed helper lines -->
+            <line x1="150" y1="135" x2="370" y2="135" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5,4"/>
+            <line x1="370" y1="135" x2="370" y2="45" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5,4"/>
+            <rect x="358" y="123" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+
+            <!-- Interactive midpoint projection hints -->
+            <g id="diagramHints" opacity="0" style="transition: opacity 0.25s ease;">
+              <line x1="260" y1="90" x2="260" y2="225" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="95" y1="90" x2="260" y2="90" stroke="#0d9488" stroke-width="2" stroke-dasharray="4,3"/>
+              <rect x="218" y="192" width="84" height="22" rx="5" fill="#fef2f2" stroke="#fca5a5"/>
+              <text x="260" y="207" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">x = (1+5)/2 = 3</text>
+              <rect x="104" y="65" width="86" height="22" rx="5" fill="#f0fdfa" stroke="#5eead4"/>
+              <text x="147" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">y = (2+4)/2 = 3</text>
+            </g>
+
+            <!-- Segment AB -->
+            <line x1="150" y1="135" x2="370" y2="45" stroke="#0f172a" stroke-width="2.8"/>
+
+            <!-- Points A, M, B -->
+            <circle cx="150" cy="135" r="5.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.6"/>
+            <circle cx="260" cy="90" r="5.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.6"/>
+            <circle cx="370" cy="45" r="5.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.6"/>
+
+            <!-- Point Labels -->
+            <text x="122" y="160" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#0f172a">A (1, 2)</text>
+            <text x="236" y="75" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#0f172a">M (3, 3)</text>
+            <text x="332" y="32" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#0f172a">B (5, 4)</text>
+          </svg>
+        </div>
+
+        <!-- Formula Card -->
+        <div class="formula-card">
+          <div class="formula-card-title">The Midpoint Formula</div>
+          <p style="font-size:1.02rem; color:var(--text-secondary); line-height:1.5;">
+            If <span class="math"><strong><span class="var">A</span>(<span class="var">x</span><sub>1</sub>, <span class="var">y</span><sub>1</sub>)</strong></span> and <span class="math"><strong><span class="var">B</span>(<span class="var">x</span><sub>2</sub>, <span class="var">y</span><sub>2</sub>)</strong></span> are two points, then the midpoint <span class="math"><strong><span class="var">M</span></strong></span> of <span class="math"><span class="var">AB</span></span> has coordinates:
+          </p>
+          <div class="formula-main math">
+            <span class="var">M</span> = <span style="font-size:1.25em;">(</span>
+            <span class="frac"><span><span class="var">x</span><sub>1</sub> + <span class="var">x</span><sub>2</sub></span><span>2</span></span> ,
+            <span class="frac"><span><span class="var">y</span><sub>1</sub> + <span class="var">y</span><sub>2</sub></span><span>2</span></span>
+            <span style="font-size:1.25em;">)</span>
+          </div>
+          <div style="background:#ffffff; border-radius:10px; padding:10px 14px; font-size:0.94rem; color:var(--navy-mid); border:1px solid #bfdbfe;">
+            <strong>Key Idea:</strong> Add the <span class="math"><span class="var">x</span></span>-coordinates and divide by 2; add the <span class="math"><span class="var">y</span></span>-coordinates and divide by 2.
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Scratchpad Whiteboard (starts collapsed, expandable anytime) -->
+      <div class="wb-wrapper collapsed" id="wb-concept">
+        <div class="wb-header">
+          <div class="wb-title-group">
+            <span class="wb-status-dot"></span>
+            <span>Class Scratchpad Whiteboard (Click Expand to Annotate)</span>
+          </div>
+          <div class="wb-tools" data-target="canvas-concept"></div>
+        </div>
+        <div class="wb-body wb-small">
+          <canvas class="wb-bg-canvas" id="bg-canvas-concept"></canvas>
+          <canvas class="wb-canvas" id="canvas-concept"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: GUIDED EXAMPLE -->
+    <section class="slide" data-title="4. Guided Example">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag tag-example">Guided Example • Together</span>
+          <h1 class="slide-title">Finding the Midpoint of Segment AB</h1>
+        </div>
+        <div class="formula-pill">
+          <span class="math"><span class="var">M</span> = ( <span class="frac"><span><span class="var">x</span><sub>1</sub> + <span class="var">x</span><sub>2</sub></span><span>2</span></span> , <span class="frac"><span><span class="var">y</span><sub>1</sub> + <span class="var">y</span><sub>2</sub></span><span>2</span></span> )</span>
+        </div>
+      </div>
+
+      <div class="prompt-box teal">
+        <strong>Example:</strong> Find the coordinates of the midpoint of <span class="math"><span class="var">AB</span></span> for
+        <span class="math"><strong><span class="var">A</span>(−1, 3)</strong></span> and <span class="math"><strong><span class="var">B</span>(4, 7)</strong></span>.
+      </div>
+
+      <!-- Small Collapsible Whiteboard with Relevant Coordinate Grid -->
+      <div class="wb-wrapper" id="wb-guided">
+        <div class="wb-header">
+          <div class="wb-title-group">
+            <span class="wb-status-dot"></span>
+            <span>Small Whiteboard — Guided Working (1 square = 2 units)</span>
+          </div>
+          <div class="wb-tools" data-target="canvas-guided"></div>
+        </div>
+        <div class="wb-body wb-small">
+          <canvas class="wb-bg-canvas" id="bg-canvas-guided"></canvas>
+          <canvas class="wb-canvas" id="canvas-guided"></canvas>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="reveal-btn" id="btn-sol-guided" onclick="toggleSolution('sol-guided', 'wb-guided', this)">
+          <span>👁 Reveal Full Worked Solution</span>
+        </button>
+        <span style="font-size:0.84rem; color:var(--text-muted);">Watch the signs carefully when adding −1 and 4.</span>
+      </div>
+
+      <div class="solution-box" id="sol-guided">
+        <div class="sol-step"><strong>Step 1 — Label points:</strong> <span class="math">(<span class="var">x</span><sub>1</sub>, <span class="var">y</span><sub>1</sub>) = (−1, 3)</span> and <span class="math">(<span class="var">x</span><sub>2</sub>, <span class="var">y</span><sub>2</sub>) = (4, 7)</span></div>
+        <div class="sol-step"><strong>Step 2 — Apply midpoint formula:</strong>
+          <span class="math"><span class="var">M</span> = ( <span class="frac"><span>−1 + 4</span><span>2</span></span> , <span class="frac"><span>3 + 7</span><span>2</span></span> ) = ( <span class="frac"><span>3</span><span>2</span></span> , <span class="frac"><span>10</span><span>2</span></span> )</span>
+        </div>
+        <div class="sol-final">Midpoint M = ( 1½ , 5 ) or ( 1.5 , 5 )</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: WORKED EXAMPLES (a) and (b) -->
+    <section class="slide" data-title="5. Worked Examples">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag tag-example">Worked Examples • Your Turn</span>
+          <h1 class="slide-title">Find the Midpoint Joining Each Pair of Points</h1>
+        </div>
+        <div class="formula-pill">
+          <span class="math"><span class="var">M</span> = ( <span class="frac"><span><span class="var">x</span><sub>1</sub> + <span class="var">x</span><sub>2</sub></span><span>2</span></span> , <span class="frac"><span><span class="var">y</span><sub>1</sub> + <span class="var">y</span><sub>2</sub></span><span>2</span></span> )</span>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Worked Example (a) -->
+        <div class="example-card">
+          <div class="example-card-header">
+            <span class="example-label">Worked Example (a)</span>
+            <span class="coord-chip math">(8, 1) and (2, 5)</span>
+          </div>
+
+          <div class="wb-wrapper" id="wb-ex-a">
+            <div class="wb-header">
+              <div class="wb-title-group">
+                <span class="wb-status-dot"></span>
+                <span>Small Whiteboard (a) • 1 sq = 1 unit</span>
+              </div>
+              <div class="wb-tools" data-target="canvas-ex-a"></div>
+            </div>
+            <div class="wb-body wb-small">
+              <canvas class="wb-bg-canvas" id="bg-canvas-ex-a"></canvas>
+              <canvas class="wb-canvas" id="canvas-ex-a"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <button class="reveal-btn" id="btn-sol-ex-a" onclick="toggleSolution('sol-ex-a', 'wb-ex-a', this)">
+              <span>👁 Reveal Full Worked Solution (a)</span>
+            </button>
+          </div>
+
+          <div class="solution-box" id="sol-ex-a">
+            <div class="sol-step"><span class="math"><span class="var">x</span><sub>M</sub> = <span class="frac"><span>8 + 2</span><span>2</span></span> = <span class="frac"><span>10</span><span>2</span></span> = <strong>5</strong></span></div>
+            <div class="sol-step"><span class="math"><span class="var">y</span><sub>M</sub> = <span class="frac"><span>1 + 5</span><span>2</span></span> = <span class="frac"><span>6</span><span>2</span></span> = <strong>3</strong></span></div>
+            <div class="sol-final">Midpoint = (5, 3)</div>
+          </div>
+        </div>
+
+        <!-- Worked Example (b) -->
+        <div class="example-card">
+          <div class="example-card-header">
+            <span class="example-label">Worked Example (b)</span>
+            <span class="coord-chip math">(5, 9) and (−3, −4)</span>
+          </div>
+
+          <div class="wb-wrapper" id="wb-ex-b">
+            <div class="wb-header">
+              <div class="wb-title-group">
+                <span class="wb-status-dot"></span>
+                <span>Small Whiteboard (b) • 1 sq = 2 units</span>
+              </div>
+              <div class="wb-tools" data-target="canvas-ex-b"></div>
+            </div>
+            <div class="wb-body wb-small">
+              <canvas class="wb-bg-canvas" id="bg-canvas-ex-b"></canvas>
+              <canvas class="wb-canvas" id="canvas-ex-b"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <button class="reveal-btn" id="btn-sol-ex-b" onclick="toggleSolution('sol-ex-b', 'wb-ex-b', this)">
+              <span>👁 Reveal Full Worked Solution (b)</span>
+            </button>
+          </div>
+
+          <div class="solution-box" id="sol-ex-b">
+            <div class="sol-step"><span class="math"><span class="var">x</span><sub>M</sub> = <span class="frac"><span>5 + (−3)</span><span>2</span></span> = <span class="frac"><span>2</span><span>2</span></span> = <strong>1</strong></span></div>
+            <div class="sol-step"><span class="math"><span class="var">y</span><sub>M</sub> = <span class="frac"><span>9 + (−4)</span><span>2</span></span> = <span class="frac"><span>5</span><span>2</span></span> = <strong>2½</strong></span></div>
+            <div class="sol-final">Midpoint = (1, 2½) or (1, 2.5)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CLASS HANDOUT — REAL-LIFE APPLICATIONS -->
+    <section class="slide" data-title="6. Class Handout">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag tag-practice">Student Handout • Real-Life Applications</span>
+          <h1 class="slide-title">Midpoint Applications Worksheet</h1>
+        </div>
+        <div class="formula-pill">
+          <span class="math"><span class="var">M</span> = ( <span class="frac"><span><span class="var">x</span><sub>1</sub> + <span class="var">x</span><sub>2</sub></span><span>2</span></span> , <span class="frac"><span><span class="var">y</span><sub>1</sub> + <span class="var">y</span><sub>2</sub></span><span>2</span></span> )</span>
+        </div>
+      </div>
+
+      <div class="tab-bar" id="appTabs">
+        <button class="app-tab active" onclick="selectAppTab(0, this)">A1. Subway Hub</button>
+        <button class="app-tab" onclick="selectAppTab(1, this)">A2. Canyon Bridge</button>
+        <button class="app-tab" onclick="selectAppTab(2, this)">B3. Hiking Trail</button>
+        <button class="app-tab" onclick="selectAppTab(3, this)">B4. Wall Mirror</button>
+        <button class="app-tab" onclick="selectAppTab(4, this)">C5. Town Square</button>
+        <button class="app-tab" onclick="selectAppTab(5, this)">C6. Sleigh Flight</button>
+      </div>
+
+      <!-- App Panels -->
+      <div id="appPanelsContainer"></div>
+    </section>
+
+    <!-- SLIDE 7: HOMEWORK SHEET OVERVIEW -->
+    <section class="slide" data-title="7. Homework">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag tag-hwk">Homework Assignment • Festive &amp; Applied Practice</span>
+          <h1 class="slide-title">Grade 9 Midpoint Homework Questions</h1>
+        </div>
+        <button class="reveal-btn" id="hwkToggleBtn" onclick="toggleHwkAnswers(this)">
+          <span>👁 Show Quick-Check Answers</span>
+        </button>
+      </div>
+
+      <div class="hwk-grid">
+        <div class="hwk-item">
+          <div>
+            <div class="hwk-item-header">
+              <span class="hwk-qnum">Q1 • Elf Workshop Garland Setup</span>
+              <span class="hwk-badge easy">Easy • Christmas Applied (3 marks)</span>
+            </div>
+            <p>Elves hang a straight tinsel garland between wall hooks at <span class="math"><span class="var">A</span>(−6, 7)</span> and <span class="math"><span class="var">B</span>(4, −3)</span>.<br/>
+            <strong>(a)</strong> Find the midpoint <span class="math"><span class="var">M</span></span> where a golden star ornament should be hung halfway along the garland.<br/>
+            <strong>(b)</strong> Explain briefly why the <span class="math"><span class="var">y</span></span>-coordinate of <span class="math"><span class="var">M</span></span> is positive even though hook <span class="math"><span class="var">B</span></span> has a negative <span class="math"><span class="var">y</span></span>-coordinate.</p>
+          </div>
+          <div class="hwk-ans-strip">Ans: (a) M(−1, 2) &nbsp;|&nbsp; (b) 7 + (−3) = 4 &gt; 0, so halfway stays 2 units above the x-axis</div>
+        </div>
+
+        <div class="hwk-item">
+          <div>
+            <div class="hwk-item-header">
+              <span class="hwk-qnum">Q2 • Christmas Market Hot Chocolate Stand</span>
+              <span class="hwk-badge easy-med">Easy–Medium • Christmas Applied (4 marks)</span>
+            </div>
+            <p>On a Christmas market map, the entrance gate is at <span class="math"><span class="var">E</span>(−3, −4)</span> and the central Christmas tree <span class="math"><span class="var">T</span>(2, 1.5)</span> is the exact midpoint of the straight path between <span class="math"><span class="var">E</span></span> and the Hot Chocolate Stand <span class="math"><span class="var">H</span>(<span class="var">x</span>, <span class="var">y</span>)</span>.<br/>
+            <strong>(a)</strong> Set up midpoint equations to find the coordinates of <span class="math"><span class="var">H</span></span>.<br/>
+            <strong>(b)</strong> Verify your answer by substituting <span class="math"><span class="var">E</span></span> and <span class="math"><span class="var">H</span></span> back into the midpoint formula.</p>
+          </div>
+          <div class="hwk-ans-strip">Ans: (a) H(7, 7) &nbsp;|&nbsp; (b) ((−3 + 7)/2, (−4 + 7)/2) = (2, 1.5) = T</div>
+        </div>
+
+        <div class="hwk-item">
+          <div>
+            <div class="hwk-item-header">
+              <span class="hwk-qnum">Q3 • Circular Outdoor Ice Rink</span>
+              <span class="hwk-badge medium">Medium • Winter Geometry (5 marks)</span>
+            </div>
+            <p>Two floodlight poles stand at opposite ends of a diameter of a circular winter ice rink at <span class="math"><span class="var">P</span>(−5, 4)</span> and <span class="math"><span class="var">Q</span>(3, −2)</span>.<br/>
+            <strong>(a)</strong> Find the coordinates of the centre <span class="math"><span class="var">C</span></span> of the ice rink.<br/>
+            <strong>(b)</strong> Calculate the radius of the ice rink in grid units.<br/>
+            <strong>(c)</strong> A third pole is at <span class="math"><span class="var">R</span>(−4, 5)</span>. Find the fourth pole <span class="math"><span class="var">S</span></span> directly opposite <span class="math"><span class="var">R</span></span> across <span class="math"><span class="var">C</span></span>.</p>
+          </div>
+          <div class="hwk-ans-strip">Ans: (a) C(−1, 1) &nbsp;|&nbsp; (b) Radius = 5 units &nbsp;|&nbsp; (c) S(2, −3)</div>
+        </div>
+
+        <div class="hwk-item">
+          <div>
+            <div class="hwk-item-header">
+              <span class="hwk-qnum">Q4 • Santa’s Christmas Eve Delivery Routes</span>
+              <span class="hwk-badge med-hard">Medium–Hard • Applied &amp; Algebra (6 marks)</span>
+            </div>
+            <p>A gift-delivery drone flies in a straight line from North Pole Depot <span class="math"><span class="var">A</span>(−6, −5)</span> to Snow Cabin <span class="math"><span class="var">D</span>(10, 7)</span>.<br/>
+            <strong>(a)</strong> Find the halfway checkpoint <span class="math"><span class="var">M</span></span> of <span class="math"><span class="var">AD</span></span>, and hence find the quarter-way checkpoint <span class="math"><span class="var">B</span></span> (midpoint of <span class="math"><span class="var">AM</span></span>).<br/>
+            <strong>(b)</strong> A sleigh route runs from <span class="math"><span class="var">P</span>(<span class="var">k</span>, 8)</span> to <span class="math"><span class="var">Q</span>(6, −4)</span>. Given that its midpoint <span class="math"><span class="var">N</span></span> has <span class="math"><span class="var">x</span></span>-coordinate <span class="math">1</span>, find <span class="math"><span class="var">k</span></span> and the full coordinates of <span class="math"><span class="var">N</span></span>.</p>
+          </div>
+          <div class="hwk-ans-strip">Ans: (a) M(2, 1), B(−2, −2) &nbsp;|&nbsp; (b) k = −4, N(1, 2)</div>
+        </div>
+      </div>
+
+      <div style="background:var(--primary-light); border:1px solid var(--primary-border); border-radius:10px; padding:10px 16px; font-size:0.9rem; color:var(--navy-mid); display:flex; justify-content:space-between; align-items:center;">
+        <span><strong>Worksheet Tip:</strong> Complete all working neatly in the structured boxes on the accompanying Homework Worksheet.</span>
+        <span style="font-weight:700; color:var(--primary);">Total: 18 Marks</span>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+  // 1. Relevant Coordinate Grid Configurations for Each Whiteboard
+  // Every square is large (28px - 36px) and darker (#cbd5e1 / #94a3b8) with crisp axes!
+  const gridConfigs = {
+    "canvas-starter": {
+      xMin: -4, xMax: 6, xStep: 1,
+      yMin: -1, yMax: 7, yStep: 1,
+      points: [
+        { label: "A(−2, 3)", x: -2, y: 3, color: "#1d4ed8" },
+        { label: "B(4, 5)", x: 4, y: 5, color: "#0d9488" }
+      ]
+    },
+    "canvas-concept": {
+      xMin: -2, xMax: 8, xStep: 1,
+      yMin: -1, yMax: 6, yStep: 1,
+      points: [
+        { label: "A(1, 2)", x: 1, y: 2, color: "#1d4ed8" },
+        { label: "B(5, 4)", x: 5, y: 4, color: "#0d9488" }
+      ]
+    },
+    "canvas-guided": {
+      xMin: -3, xMax: 6, xStep: 1,
+      yMin: -1, yMax: 8, yStep: 2,
+      points: [
+        { label: "A(−1, 3)", x: -1, y: 3, color: "#1d4ed8" },
+        { label: "B(4, 7)", x: 4, y: 7, color: "#0d9488" }
+      ]
+    },
+    "canvas-ex-a": {
+      xMin: -1, xMax: 10, xStep: 1,
+      yMin: -1, yMax: 6, yStep: 1,
+      points: [
+        { label: "(8, 1)", x: 8, y: 1, color: "#1d4ed8" },
+        { label: "(2, 5)", x: 2, y: 5, color: "#0d9488" }
+      ]
+    },
+    "canvas-ex-b": {
+      xMin: -4, xMax: 6, xStep: 2,
+      yMin: -6, yMax: 10, yStep: 2,
+      points: [
+        { label: "(5, 9)", x: 5, y: 9, color: "#1d4ed8" },
+        { label: "(−3, −4)", x: -3, y: -4, color: "#0d9488" }
+      ]
+    },
+    "canvas-app0": {
+      xMin: -6, xMax: 10, xStep: 2,
+      yMin: -4, yMax: 8, yStep: 2,
+      points: [
+        { label: "North(−4, 6)", x: -4, y: 6, color: "#1d4ed8" },
+        { label: "South(8, −2)", x: 8, y: -2, color: "#0d9488" }
+      ]
+    },
+    "canvas-app1": {
+      xMin: -6, xMax: 8, xStep: 2,
+      yMin: -6, yMax: 6, yStep: 2,
+      points: [
+        { label: "(−3, −5)", x: -3, y: -5, color: "#1d4ed8" },
+        { label: "(5, 4)", x: 5, y: 4, color: "#0d9488" }
+      ]
+    },
+    "canvas-app2": {
+      xMin: -2, xMax: 10, xStep: 2,
+      yMin: -4, yMax: 8, yStep: 2,
+      points: [
+        { label: "A(2, −3)", x: 2, y: -3, color: "#1d4ed8" },
+        { label: "M(5, 1½)", x: 5, y: 1.5, color: "#d97706" }
+      ]
+    },
+    "canvas-app3": {
+      xMin: -8, xMax: 5, xStep: 2,
+      yMin: -1, yMax: 6, yStep: 1,
+      points: [
+        { label: "A(−6, 4)", x: -6, y: 4, color: "#1d4ed8" },
+        { label: "M(−1½, 4)", x: -1.5, y: 4, color: "#d97706" }
+      ]
+    },
+    "canvas-app4": {
+      xMin: -8, xMax: 4, xStep: 2,
+      yMin: -6, yMax: 5, yStep: 2,
+      points: [
+        { label: "(−6, 3)", x: -6, y: 3, color: "#1d4ed8" },
+        { label: "(2, −4)", x: 2, y: -4, color: "#0d9488" }
+      ]
+    },
+    "canvas-app5": {
+      xMin: -6, xMax: 9, xStep: 2,
+      yMin: -4, yMax: 10, yStep: 2,
+      points: [
+        { label: "A(−4, −2)", x: -4, y: -2, color: "#1d4ed8" },
+        { label: "M(1½, 3)", x: 1.5, y: 3, color: "#d97706" }
+      ]
+    }
+  };
+
+  // 2. Handout Application Data (Slide 6)
+  const appQuestions = [
+    {
+      id: "app0",
+      part: "Part A • Finding the Midpoint",
+      title: "1. City Planning & Public Transit",
+      scaleNote: "1 square = 2 units",
+      prompt: "North Station is at <strong>(−4, 6)</strong> and South Station is at <strong>(8, −2)</strong>. Find the coordinates of the central transfer hub located exactly halfway between the two terminals.",
+      steps: [
+        "<span class='var'>x</span>-coordinate: (−4 + 8) / 2 = 4 / 2 = <strong>2</strong>",
+        "<span class='var'>y</span>-coordinate: (6 + (−2)) / 2 = 4 / 2 = <strong>2</strong>"
+      ],
+      final: "Transfer Hub = (2, 2)"
+    },
+    {
+      id: "app1",
+      part: "Part A • Finding the Midpoint",
+      title: "2. Video Game Level Design",
+      scaleNote: "1 square = 2 units",
+      prompt: "A bridge connects two cliff edges at <strong>(−3, −5)</strong> and <strong>(5, 4)</strong> on the game map grid. What coordinates place a support pillar at the exact centre of the bridge?",
+      steps: [
+        "<span class='var'>x</span>-coordinate: (−3 + 5) / 2 = 2 / 2 = <strong>1</strong>",
+        "<span class='var'>y</span>-coordinate: (−5 + 4) / 2 = −1 / 2 = <strong>−½ (or −0.5)</strong>"
+      ],
+      final: "Support Pillar = (1, −½) or (1, −0.5)"
+    },
+    {
+      id: "app2",
+      part: "Part B • Finding an Endpoint",
+      title: "3. Hiking & Navigation",
+      scaleNote: "1 square = 2 units",
+      prompt: "Hikers leave Base Camp at <strong><span class='var'>A</span>(2, −3)</strong> and stop at the exact halfway overlook at <strong><span class='var'>M</span>(5, 1½)</strong>. Find the coordinates of their final destination <strong><span class='var'>B</span>(<span class='var'>x</span>, <span class='var'>y</span>)</strong>.",
+      steps: [
+        "For <span class='var'>x</span>: (2 + <span class='var'>x</span>) / 2 = 5 ⇒ 2 + <span class='var'>x</span> = 10 ⇒ <strong><span class='var'>x</span> = 8</strong>",
+        "For <span class='var'>y</span>: (−3 + <span class='var'>y</span>) / 2 = 1½ ⇒ −3 + <span class='var'>y</span> = 3 ⇒ <strong><span class='var'>y</span> = 6</strong>"
+      ],
+      final: "Destination B = (8, 6)"
+    },
+    {
+      id: "app3",
+      part: "Part B • Finding an Endpoint",
+      title: "4. Architecture & Interior Design",
+      scaleNote: "x: 1 sq = 2 units, y: 1 sq = 1 unit",
+      prompt: "The left edge of a horizontal mirror is at <strong><span class='var'>A</span>(−6, 4)</strong> and its centre mounting bracket is at <strong><span class='var'>M</span>(−1½, 4)</strong>. Find the coordinates of the right edge <strong><span class='var'>B</span>(<span class='var'>x</span>, <span class='var'>y</span>)</strong>.",
+      steps: [
+        "For <span class='var'>x</span>: (−6 + <span class='var'>x</span>) / 2 = −1½ ⇒ −6 + <span class='var'>x</span> = −3 ⇒ <strong><span class='var'>x</span> = 3</strong>",
+        "For <span class='var'>y</span>: (4 + <span class='var'>y</span>) / 2 = 4 ⇒ 4 + <span class='var'>y</span> = 8 ⇒ <strong><span class='var'>y</span> = 4</strong>"
+      ],
+      final: "Right Edge B = (3, 4)"
+    },
+    {
+      id: "app4",
+      part: "Part C • Festive Challenges",
+      title: "5. Holiday Lighting & Town Square Design",
+      scaleNote: "1 square = 2 units",
+      prompt: "Workers string lights between two lampposts at <strong>(−6, 3)</strong> and <strong>(2, −4)</strong>. What are the coordinates of the glowing snowflake ornament hung at the exact midpoint?",
+      steps: [
+        "<span class='var'>x</span>-coordinate: (−6 + 2) / 2 = −4 / 2 = <strong>−2</strong>",
+        "<span class='var'>y</span>-coordinate: (3 + (−4)) / 2 = −1 / 2 = <strong>−½ (or −0.5)</strong>"
+      ],
+      final: "Snowflake Ornament = (−2, −½) or (−2, −0.5)"
+    },
+    {
+      id: "app5",
+      part: "Part C • Festive Challenges",
+      title: "6. Christmas Eve Sleigh Navigation",
+      scaleNote: "1 square = 2 units",
+      prompt: "Santa departs from <strong><span class='var'>A</span>(−4, −2)</strong> and pauses halfway at a Reindeer Rest Stop at <strong><span class='var'>M</span>(1½, 3)</strong>. What are the coordinates of his destination village <strong><span class='var'>B</span>(<span class='var'>x</span>, <span class='var'>y</span>)</strong>.",
+      steps: [
+        "For <span class='var'>x</span>: (−4 + <span class='var'>x</span>) / 2 = 1½ ⇒ −4 + <span class='var'>x</span> = 3 ⇒ <strong><span class='var'>x</span> = 7</strong>",
+        "For <span class='var'>y</span>: (−2 + <span class='var'>y</span>) / 2 = 3 ⇒ −2 + <span class='var'>y</span> = 6 ⇒ <strong><span class='var'>y</span> = 8</strong>"
+      ],
+      final: "Destination Village = (7, 8)"
+    }
+  ];
+
+  // Build Slide 6 panels dynamically before initializing canvases
+  const appContainer = document.getElementById("appPanelsContainer");
+  appQuestions.forEach((q, idx) => {
+    const panel = document.createElement("div");
+    panel.className = "app-panel" + (idx === 0 ? " active" : "");
+    panel.id = `panel-${q.id}`;
+    panel.innerHTML = `
+      <div class="prompt-box" style="margin-bottom:4px;">
+        <div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--primary); margin-bottom:3px;">${q.part}</div>
+        <strong>${q.title}:</strong> <span class="math">${q.prompt}</span>
+      </div>
+      <div class="wb-wrapper" id="wb-${q.id}">
+        <div class="wb-header">
+          <div class="wb-title-group">
+            <span class="wb-status-dot"></span>
+            <span>Small Whiteboard — ${q.title} (${q.scaleNote})</span>
+          </div>
+          <div class="wb-tools" data-target="canvas-${q.id}"></div>
+        </div>
+        <div class="wb-body wb-small">
+          <canvas class="wb-bg-canvas" id="bg-canvas-${q.id}"></canvas>
+          <canvas class="wb-canvas" id="canvas-${q.id}"></canvas>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="reveal-btn" id="btn-sol-${q.id}" onclick="toggleSolution('sol-${q.id}', 'wb-${q.id}', this)">
+          <span>👁 Reveal Full Worked Solution</span>
+        </button>
+      </div>
+      <div class="solution-box" id="sol-${q.id}">
+        ${q.steps.map(s => `<div class="sol-step math">${s}</div>`).join("")}
+        <div class="sol-final math">${q.final}</div>
+      </div>
+    `;
+    appContainer.appendChild(panel);
+  });
+
+  // 3. Slide Navigation Logic
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const pillsContainer = document.getElementById("slidePills");
+  let currentSlide = 0;
+
+  slides.forEach((slide, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "pill-btn" + (idx === 0 ? " active" : "");
+    btn.textContent = slide.dataset.title || `Slide ${idx + 1}`;
+    btn.onclick = () => goToSlide(idx);
+    pillsContainer.appendChild(btn);
+  });
+
+  function goToSlide(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides[currentSlide].classList.remove("active");
+    pillsContainer.children[currentSlide].classList.remove("active");
+
+    currentSlide = index;
+    slides[currentSlide].classList.add("active");
+    pillsContainer.children[currentSlide].classList.add("active");
+    pillsContainer.children[currentSlide].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+    document.getElementById("slideCounter").textContent = `${currentSlide + 1} / ${slides.length}`;
+    document.getElementById("prevBtn").disabled = currentSlide === 0;
+    document.getElementById("nextBtn").disabled = currentSlide === slides.length - 1;
+    document.getElementById("progressFill").style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+
+    requestAnimationFrame(() => resizeVisibleCanvases());
+  }
+
+  function changeSlide(delta) {
+    goToSlide(currentSlide + delta);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") changeSlide(1);
+    else if (e.key === "ArrowLeft") changeSlide(-1);
+    else if (e.key === "f" || e.key === "F") toggleFullscreen();
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  // 4. Diagram Hints Toggle (Slide 3)
+  let hintsShown = false;
+  function toggleDiagramHints() {
+    hintsShown = !hintsShown;
+    document.getElementById("diagramHints").setAttribute("opacity", hintsShown ? "1" : "0");
+  }
+
+  // 5. Handout Tab Switcher (Slide 6)
+  function selectAppTab(idx, btn) {
+    document.querySelectorAll(".app-tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".app-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const panel = document.getElementById(`panel-app${idx}`);
+    panel.classList.add("active");
+    requestAnimationFrame(() => resizeVisibleCanvases());
+  }
+
+  // 6. Homework Quick-Check Toggle (Slide 7)
+  let hwkShown = false;
+  function toggleHwkAnswers(btn) {
+    hwkShown = !hwkShown;
+    document.querySelectorAll(".hwk-ans-strip").forEach(el => {
+      el.classList.toggle("visible", hwkShown);
+    });
+    btn.classList.toggle("revealed", hwkShown);
+    btn.innerHTML = hwkShown ? "<span>🙈 Hide Quick-Check Answers</span>" : "<span>👁 Show Quick-Check Answers</span>";
+  }
+
+  // 7. Interactive Collapsible Whiteboards + Coordinate Grid Renderer
+  const canvasStates = {};
+
+  function setWhiteboardCollapsed(wbId, collapsed) {
+    const wrapper = document.getElementById(wbId);
+    if (!wrapper) return;
+    wrapper.classList.toggle("collapsed", collapsed);
+    const toggleBtn = wrapper.querySelector(".wb-toggle-btn");
+    if (toggleBtn) {
+      toggleBtn.textContent = collapsed ? "▼ Expand Board" : "▲ Collapse Board";
+    }
+    if (!collapsed) {
+      const canvas = wrapper.querySelector(".wb-canvas");
+      if (canvas) {
+        setTimeout(() => resizeSingleCanvas(canvas), 230);
+      }
+    }
+  }
+
+  function toggleSolution(solId, wbId, btn) {
+    const solBox = document.getElementById(solId);
+    const willShow = !solBox.classList.contains("visible");
+    solBox.classList.toggle("visible", willShow);
+    btn.classList.toggle("revealed", willShow);
+
+    if (willShow) {
+      btn.innerHTML = btn.innerHTML.replace("Reveal", "Hide");
+      if (wbId) {
+        setWhiteboardCollapsed(wbId, true);
+      }
+    } else {
+      btn.innerHTML = btn.innerHTML.replace("Hide", "Reveal");
+    }
+  }
+
+  function renderBackgroundGrid(targetId) {
+    const bgCanvas = document.getElementById(`bg-${targetId}`);
+    const state = canvasStates[targetId];
+    if (!bgCanvas || !state) return;
+
+    const rect = bgCanvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const w = rect.width;
+    const h = rect.height;
+
+    bgCanvas.width = Math.round(w * dpr);
+    bgCanvas.height = Math.round(h * dpr);
+    const ctx = bgCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const cfg = gridConfigs[targetId] || { xMin: -5, xMax: 5, xStep: 1, yMin: -3, yMax: 5, yStep: 1, points: [] };
+
+    const colsNeeded = Math.round((cfg.xMax - cfg.xMin) / cfg.xStep);
+    const rowsNeeded = Math.round((cfg.yMax - cfg.yMin) / cfg.yStep);
+
+    // Choose large square size (minimum 28px, up to 38px) that fits the coordinate range cleanly
+    const padX = 28;
+    const padY = 18;
+    const maxCellW = Math.floor((w - padX * 2) / colsNeeded);
+    const maxCellH = Math.floor((h - padY * 2) / rowsNeeded);
+    const cell = Math.max(26, Math.min(38, maxCellW, maxCellH));
+
+    // Anchor origin (0,0) on an exact grid intersection
+    const gridW = colsNeeded * cell;
+    const gridH = rowsNeeded * cell;
+
+    // Position the coordinate region neatly on the left-center so there is ample working room on the right
+    const leftOffset = Math.max(24, Math.min(Math.floor((w - gridW) * 0.28), w - gridW - 24));
+    const topOffset = Math.max(14, Math.floor((h - gridH) / 2));
+
+    const zeroCol = Math.round((0 - cfg.xMin) / cfg.xStep);
+    const zeroRow = Math.round((cfg.yMax - 0) / cfg.yStep);
+
+    const originX = leftOffset + zeroCol * cell;
+    const originY = topOffset + zeroRow * cell;
+
+    // 1. Draw full-board large darker square grid aligned to origin
+    if (state.showGrid) {
+      const startX = originX - Math.ceil(originX / cell) * cell;
+      const startY = originY - Math.ceil(originY / cell) * cell;
+
+      for (let gx = startX; gx <= w; gx += cell) {
+        const colIdx = Math.round((gx - originX) / cell);
+        ctx.beginPath();
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, h);
+        ctx.strokeStyle = (colIdx % 2 === 0) ? "#b8c4d4" : "#cbd5e1";
+        ctx.lineWidth = (colIdx % 2 === 0) ? 1.25 : 1.0;
+        ctx.stroke();
+      }
+
+      for (let gy = startY; gy <= h; gy += cell) {
+        const rowIdx = Math.round((gy - originY) / cell);
+        ctx.beginPath();
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(w, gy + 0.5);
+        ctx.strokeStyle = (rowIdx % 2 === 0) ? "#b8c4d4" : "#cbd5e1";
+        ctx.lineWidth = (rowIdx % 2 === 0) ? 1.25 : 1.0;
+        ctx.stroke();
+      }
+    }
+
+    // 2. Draw Coordinate Axes (x and y) with arrowheads and numeric tick labels
+    if (state.showAxes) {
+      const axisLeft = Math.max(12, originX - (zeroCol + 0.6) * cell);
+      const axisRight = Math.min(w - 14, originX + (colsNeeded - zeroCol + 0.7) * cell);
+      const axisTop = Math.max(12, originY - (zeroRow + 0.65) * cell);
+      const axisBottom = Math.min(h - 12, originY + (rowsNeeded - zeroRow + 0.55) * cell);
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.fillStyle = "#1e293b";
+      ctx.lineWidth = 2.0;
+
+      // Horizontal x-axis
+      if (originY >= 8 && originY <= h - 8) {
+        ctx.beginPath();
+        ctx.moveTo(axisLeft, originY);
+        ctx.lineTo(axisRight, originY);
+        ctx.stroke();
+
+        // Arrowhead right
+        ctx.beginPath();
+        ctx.moveTo(axisRight + 5, originY);
+        ctx.lineTo(axisRight - 3, originY - 4);
+        ctx.lineTo(axisRight - 3, originY + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Label 'x'
+        ctx.font = "italic bold 14px Georgia, serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("x", Math.min(w - 14, axisRight - 2), originY - 6);
+      }
+
+      // Vertical y-axis
+      if (originX >= 8 && originX <= w - 8) {
+        ctx.beginPath();
+        ctx.moveTo(originX, axisBottom);
+        ctx.lineTo(originX, axisTop);
+        ctx.stroke();
+
+        // Arrowhead top
+        ctx.beginPath();
+        ctx.moveTo(originX, axisTop - 5);
+        ctx.lineTo(originX - 4, axisTop + 3);
+        ctx.lineTo(originX + 4, axisTop + 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Label 'y'
+        ctx.font = "italic bold 14px Georgia, serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText("y", originX + 7, Math.max(4, axisTop - 3));
+      }
+
+      // Tick marks and numbers along x-axis
+      ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      for (let val = cfg.xMin; val <= cfg.xMax; val += cfg.xStep) {
+        if (val === 0) continue;
+        const px = originX + (val / cfg.xStep) * cell;
+        if (px < axisLeft + 6 || px > axisRight - 10) continue;
+
+        ctx.beginPath();
+        ctx.moveTo(px, originY - 3.5);
+        ctx.lineTo(px, originY + 3.5);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#1e293b";
+        ctx.fillText(String(val).replace("-", "−"), px, originY + 5);
+      }
+
+      // Tick marks and numbers along y-axis
+      for (let val = cfg.yMin; val <= cfg.yMax; val += cfg.yStep) {
+        if (val === 0) continue;
+        const py = originY - (val / cfg.yStep) * cell;
+        if (py < axisTop + 10 || py > axisBottom - 6) continue;
+
+        ctx.beginPath();
+        ctx.moveTo(originX - 3.5, py);
+        ctx.lineTo(originX + 3.5, py);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#1e293b";
+        ctx.fillText(String(val).replace("-", "−"), originX - 6, py);
+      }
+
+      // Origin label '0'
+      ctx.textAlign = "right";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#475569";
+      ctx.fillText("0", originX - 5, originY + 4);
+    }
+
+    // 3. Optional Plotted Given Points (when Plot Points button is toggled ON)
+    if (state.showPoints && cfg.points) {
+      cfg.points.forEach(pt => {
+        const px = originX + (pt.x / cfg.xStep) * cell;
+        const py = originY - (pt.y / cfg.yStep) * cell;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color || "#1d4ed8";
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = pt.color || "#1d4ed8";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(pt.label, px + 7, py - 4);
+      });
+    }
+  }
+
+  function initWhiteboards() {
+    document.querySelectorAll(".wb-tools").forEach(toolbar => {
+      const targetId = toolbar.dataset.target;
+      const canvas = document.getElementById(targetId);
+      const wrapper = canvas.closest(".wb-wrapper");
+      const isInitiallyCollapsed = wrapper.classList.contains("collapsed");
+
+      canvasStates[targetId] = {
+        color: "#0f172a",
+        lineWidth: 2.6,
+        eraser: false,
+        showGrid: true,
+        showAxes: true,
+        showPoints: false,
+        history: []
+      };
+
+      const colors = [
+        { hex: "#0f172a", name: "Navy Ink" },
+        { hex: "#2563eb", name: "Blue Ink" },
+        { hex: "#dc2626", name: "Red Ink" },
+        { hex: "#059669", name: "Green Ink" }
+      ];
+
+      colors.forEach((c, idx) => {
+        const swatch = document.createElement("button");
+        swatch.className = "swatch draw-tool" + (idx === 0 ? " active" : "");
+        swatch.style.backgroundColor = c.hex;
+        swatch.title = c.name;
+        swatch.onclick = () => {
+          canvasStates[targetId].color = c.hex;
+          canvasStates[targetId].eraser = false;
+          toolbar.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+          toolbar.querySelector(".eraser-btn").classList.remove("active-tool");
+          swatch.classList.add("active");
+        };
+        toolbar.appendChild(swatch);
+      });
+
+      // Eraser button
+      const eraserBtn = document.createElement("button");
+      eraserBtn.className = "wb-btn draw-tool eraser-btn";
+      eraserBtn.textContent = "Eraser";
+      eraserBtn.onclick = () => {
+        canvasStates[targetId].eraser = !canvasStates[targetId].eraser;
+        eraserBtn.classList.toggle("active-tool", canvasStates[targetId].eraser);
+        if (canvasStates[targetId].eraser) {
+          toolbar.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        }
+      };
+      toolbar.appendChild(eraserBtn);
+
+      // Grid toggle
+      const gridBtn = document.createElement("button");
+      gridBtn.className = "wb-btn draw-tool active-tool";
+      gridBtn.textContent = "Grid";
+      gridBtn.onclick = () => {
+        canvasStates[targetId].showGrid = !canvasStates[targetId].showGrid;
+        gridBtn.classList.toggle("active-tool", canvasStates[targetId].showGrid);
+        renderBackgroundGrid(targetId);
+      };
+      toolbar.appendChild(gridBtn);
+
+      // Coordinate Axes toggle
+      const axesBtn = document.createElement("button");
+      axesBtn.className = "wb-btn draw-tool active-tool";
+      axesBtn.textContent = "Axes";
+      axesBtn.onclick = () => {
+        canvasStates[targetId].showAxes = !canvasStates[targetId].showAxes;
+        axesBtn.classList.toggle("active-tool", canvasStates[targetId].showAxes);
+        renderBackgroundGrid(targetId);
+      };
+      toolbar.appendChild(axesBtn);
+
+      // Plot Points toggle
+      const ptsBtn = document.createElement("button");
+      ptsBtn.className = "wb-btn draw-tool";
+      ptsBtn.textContent = "Plot Pts";
+      ptsBtn.onclick = () => {
+        canvasStates[targetId].showPoints = !canvasStates[targetId].showPoints;
+        ptsBtn.classList.toggle("active-tool", canvasStates[targetId].showPoints);
+        renderBackgroundGrid(targetId);
+      };
+      toolbar.appendChild(ptsBtn);
+
+      // Undo button
+      const undoBtn = document.createElement("button");
+      undoBtn.className = "wb-btn draw-tool";
+      undoBtn.textContent = "Undo";
+      undoBtn.onclick = () => undoCanvas(canvas);
+      toolbar.appendChild(undoBtn);
+
+      // Clear button
+      const clearBtn = document.createElement("button");
+      clearBtn.className = "wb-btn draw-tool";
+      clearBtn.textContent = "Clear";
+      clearBtn.onclick = () => clearCanvas(canvas);
+      toolbar.appendChild(clearBtn);
+
+      // Collapse/Expand toggle button (always visible)
+      const toggleBtn = document.createElement("button");
+      toggleBtn.className = "wb-btn wb-toggle-btn";
+      toggleBtn.textContent = isInitiallyCollapsed ? "▼ Expand Board" : "▲ Collapse Board";
+      toggleBtn.onclick = () => {
+        const currentlyCollapsed = wrapper.classList.contains("collapsed");
+        setWhiteboardCollapsed(wrapper.id, !currentlyCollapsed);
+      };
+      toolbar.appendChild(toggleBtn);
+
+      attachDrawingEvents(canvas);
+    });
+
+    resizeVisibleCanvases();
+  }
+
+  function resizeSingleCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    // Always redraw the crisp background coordinate grid & axes
+    renderBackgroundGrid(canvas.id);
+
+    const dpr = window.devicePixelRatio || 1;
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+
+    if (canvas.width === targetW && canvas.height === targetH) return;
+
+    // Backup existing ink before resizing
+    const backup = document.createElement("canvas");
+    backup.width = canvas.width;
+    backup.height = canvas.height;
+    if (canvas.width > 0 && canvas.height > 0) {
+      backup.getContext("2d").drawImage(canvas, 0, 0);
+    }
+
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (backup.width > 0 && backup.height > 0) {
+      ctx.drawImage(backup, 0, 0, backup.width / dpr, backup.height / dpr);
+    }
+  }
+
+  function resizeVisibleCanvases() {
+    document.querySelectorAll(".wb-canvas").forEach(canvas => {
+      const wrapper = canvas.closest(".wb-wrapper");
+      if (wrapper && !wrapper.classList.contains("collapsed")) {
+        resizeSingleCanvas(canvas);
+      }
+    });
+  }
+
+  function saveSnapshot(canvas) {
+    const state = canvasStates[canvas.id];
+    if (!state) return;
+    const ctx = canvas.getContext("2d");
+    state.history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (state.history.length > 25) state.history.shift();
+  }
+
+  function undoCanvas(canvas) {
+    const state = canvasStates[canvas.id];
+    if (!state || state.history.length === 0) return;
+    const prev = state.history.pop();
+    canvas.getContext("2d").putImageData(prev, 0, 0);
+  }
+
+  function clearCanvas(canvas) {
+    saveSnapshot(canvas);
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
+  function attachDrawingEvents(canvas) {
+    let drawing = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      resizeSingleCanvas(canvas);
+      saveSnapshot(canvas);
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const pos = getPos(e);
+      const ctx = canvas.getContext("2d");
+      const state = canvasStates[canvas.id];
+
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+      if (state.eraser) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.lineWidth = 18;
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = state.color;
+        ctx.lineWidth = state.lineWidth;
+      }
+      ctx.stroke();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const pos = getPos(e);
+      const ctx = canvas.getContext("2d");
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    const stopDraw = (e) => {
+      if (!drawing) return;
+      drawing = false;
+      const ctx = canvas.getContext("2d");
+      ctx.closePath();
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    canvas.addEventListener("pointerup", stopDraw);
+    canvas.addEventListener("pointercancel", stopDraw);
+  }
+
+  window.addEventListener("resize", resizeVisibleCanvases);
+  initWhiteboards();
+  goToSlide(0);
+</script>
+</body>
+</html>
