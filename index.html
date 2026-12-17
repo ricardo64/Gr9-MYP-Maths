@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,40 +17,49 @@
     .font-math {
       font-family: 'JetBrains Mono', monospace;
     }
+    html {
+      scroll-behavior: smooth;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-100">
 
   <!-- Header -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center text-white font-math font-extrabold text-base shadow-lg">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-indigo-600 to-teal-500 flex items-center justify-center text-white font-math font-extrabold text-base shadow-lg">
           MYP
         </div>
         <div>
           <p class="text-xs font-bold uppercase tracking-[0.16em] text-rose-400">Grade 9 Mathematics</p>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">Algebra: Equations &amp; Inequalities</h1>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">Interactive Lessons Hub</h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-xl">
-        <i class="fa-solid fa-layer-group text-rose-400"></i>
-        <span>5 Interactive Lesson Decks</span>
+      <div id="header-stats" class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-xl">
+        <i class="fa-solid fa-layer-group text-teal-400"></i>
+        <span>2 Units • 9 Interactive Lessons</span>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <div class="mb-8">
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Lesson Directory</h2>
-      <p class="text-slate-400 text-sm sm:text-base mt-1">
-        Select a lesson deck to launch the interactive classroom slides, or open the linked self-check homework quiz.
-      </p>
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Lesson Directory</h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-1">
+          Choose a unit below to launch interactive classroom slides or open linked practice and homework activities.
+        </p>
+      </div>
+
+      <!-- Unit Filter Pills -->
+      <div id="unit-filters" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by unit"></div>
     </div>
 
-    <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <!-- Units Container -->
+    <div id="units-container" class="space-y-12"></div>
   </main>
 
   <!-- Footer -->
@@ -60,52 +68,116 @@
   </footer>
 
   <script>
-    const lessons = [
+    const units = [
       {
-        number: "01",
-        title: "Forming & Solving Equations",
-        subtitle: "Translating word problems and geometric setups into linear equations",
-        folder: "./Forming-Solving-Equations/",
-        tag: "Equations",
-        icon: "fa-equals",
-        accent: "sky"
+        id: "algebra",
+        number: "Unit 1",
+        title: "Algebra: Equations & Inequalities",
+        description: "Forming and solving linear equations, power equations, and linear/compound inequalities.",
+        icon: "fa-square-root-variable",
+        accent: "rose",
+        gridClass: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+        lessons: [
+          {
+            number: "01",
+            title: "Forming & Solving Equations",
+            subtitle: "Translating word problems and geometric setups into linear equations",
+            folder: "./Algebra/Forming-Solving-Equations/",
+            tag: "Equations",
+            icon: "fa-equals",
+            accent: "sky"
+          },
+          {
+            number: "02",
+            title: "More Forming & Solving Equations",
+            subtitle: "Multi-step equations, brackets, fractions & unknowns on both sides",
+            folder: "./Algebra/More-Forming-Solving-Equations/",
+            tag: "Equations",
+            icon: "fa-calculator",
+            accent: "indigo"
+          },
+          {
+            number: "03",
+            title: "Power Equations",
+            subtitle: "Solving equations involving squares, cubes, roots & positive/negative solutions",
+            folder: "./Algebra/Power-Equations/",
+            tag: "Powers & Roots",
+            icon: "fa-superscript",
+            accent: "amber"
+          },
+          {
+            number: "04",
+            title: "Interpreting & Representing Inequalities",
+            subtitle: "Inequality symbols, number line graphs & double (compound) inequalities",
+            folder: "./Algebra/Interpreting-Inequalities/",
+            tag: "Inequalities",
+            icon: "fa-ruler-horizontal",
+            accent: "emerald"
+          },
+          {
+            number: "05",
+            title: "Solving Linear Inequalities",
+            subtitle: "Reversing inequality signs, graphing solutions & double inequalities",
+            folder: "./Algebra/Solving-Inequalities/",
+            extras: [
+              {
+                label: "Homework Match-Up Quiz",
+                href: "./Algebra/Solving-Inequalities/04_homework-inequalities.html",
+                icon: "fa-pen-to-square"
+              }
+            ],
+            tag: "Inequalities",
+            icon: "fa-not-equal",
+            accent: "rose"
+          }
+        ]
       },
       {
-        number: "02",
-        title: "More Forming & Solving Equations",
-        subtitle: "Multi-step equations, brackets, fractions & unknowns on both sides",
-        folder: "./More-Forming-Solving-Equations/",
-        tag: "Equations",
-        icon: "fa-calculator",
-        accent: "indigo"
-      },
-      {
-        number: "03",
-        title: "Power Equations",
-        subtitle: "Solving equations involving squares, cubes, roots & positive/negative solutions",
-        folder: "./Power-Equations/",
-        tag: "Powers & Roots",
-        icon: "fa-superscript",
-        accent: "amber"
-      },
-      {
-        number: "04",
-        title: "Interpreting & Representing Inequalities",
-        subtitle: "Inequality symbols, number line graphs & double (compound) inequalities",
-        folder: "./Interpreting-Inequalities/",
-        tag: "Inequalities",
-        icon: "fa-ruler-horizontal",
-        accent: "emerald"
-      },
-      {
-        number: "05",
-        title: "Solving Linear Inequalities",
-        subtitle: "Reversing inequality signs, graphing solutions & double inequalities",
-        folder: "./Solving-Inequalities/",
-        homework: "./Solving-Inequalities/04_homework-inequalities.html",
-        tag: "Inequalities",
-        icon: "fa-not-equal",
-        accent: "rose"
+        id: "coordinate-geometry",
+        number: "Unit 2",
+        title: "Coordinate Geometry",
+        description: "Working on the Cartesian plane with plotted coordinates, segment lengths, problem-solving, and midpoints.",
+        icon: "fa-chart-line",
+        accent: "teal",
+        gridClass: "grid-cols-1 md:grid-cols-2",
+        lessons: [
+          {
+            number: "01",
+            title: "Plotting Points",
+            subtitle: "Reading, plotting & labelling coordinates across all four quadrants of the Cartesian plane",
+            folder: "./Coordinate-Geometry/Plotting-Points/",
+            tag: "Coordinates",
+            icon: "fa-location-dot",
+            accent: "cyan"
+          },
+          {
+            number: "02",
+            title: "Distance Between Two Points",
+            subtitle: "Using the distance formula to calculate line segment lengths and simplified surds",
+            folder: "./Coordinate-Geometry/Distance/",
+            tag: "Distance",
+            icon: "fa-arrows-left-right-to-line",
+            accent: "teal"
+          },
+          {
+            number: "03",
+            title: "Distance Problems",
+            subtitle: "Applying the distance formula to multi-step geometry and problem-solving questions",
+            folder: "./Coordinate-Geometry/Distance-Problems/",
+            tag: "Applications",
+            icon: "fa-compass-drafting",
+            accent: "blue"
+          },
+          {
+            number: "04",
+            title: "Midpoint of a Line Segment",
+            subtitle: "Finding midpoints, working backwards to missing endpoints & real-life applications",
+            folder: "./Coordinate-Geometry/Midpoint/",
+            tag: "Midpoint",
+            icon: "fa-crosshairs",
+            accent: "violet"
+          }
+        ]
       }
     ];
 
@@ -114,60 +186,137 @@
         badge: "bg-sky-500/15 text-sky-300 border-sky-400/30",
         iconBg: "bg-sky-500/20 text-sky-400 border-sky-400/30",
         btn: "bg-sky-600 hover:bg-sky-500 text-white",
-        borderHover: "hover:border-sky-500/50"
+        borderHover: "hover:border-sky-500/50",
+        extraIcon: "text-sky-400"
       },
       indigo: {
         badge: "bg-indigo-500/15 text-indigo-300 border-indigo-400/30",
         iconBg: "bg-indigo-500/20 text-indigo-400 border-indigo-400/30",
         btn: "bg-indigo-600 hover:bg-indigo-500 text-white",
-        borderHover: "hover:border-indigo-500/50"
+        borderHover: "hover:border-indigo-500/50",
+        extraIcon: "text-indigo-400"
       },
       amber: {
         badge: "bg-amber-500/15 text-amber-300 border-amber-400/30",
         iconBg: "bg-amber-500/20 text-amber-400 border-amber-400/30",
         btn: "bg-amber-600 hover:bg-amber-500 text-white",
-        borderHover: "hover:border-amber-500/50"
+        borderHover: "hover:border-amber-500/50",
+        extraIcon: "text-amber-400"
       },
       emerald: {
         badge: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
         iconBg: "bg-emerald-500/20 text-emerald-400 border-emerald-400/30",
         btn: "bg-emerald-600 hover:bg-emerald-500 text-white",
-        borderHover: "hover:border-emerald-500/50"
+        borderHover: "hover:border-emerald-500/50",
+        extraIcon: "text-emerald-400"
       },
       rose: {
         badge: "bg-rose-500/15 text-rose-300 border-rose-400/30",
         iconBg: "bg-rose-500/20 text-rose-400 border-rose-400/30",
         btn: "bg-rose-600 hover:bg-rose-500 text-white",
-        borderHover: "hover:border-rose-500/50"
+        borderHover: "hover:border-rose-500/50",
+        extraIcon: "text-rose-400"
+      },
+      cyan: {
+        badge: "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
+        iconBg: "bg-cyan-500/20 text-cyan-400 border-cyan-400/30",
+        btn: "bg-cyan-600 hover:bg-cyan-500 text-white",
+        borderHover: "hover:border-cyan-500/50",
+        extraIcon: "text-cyan-400"
+      },
+      teal: {
+        badge: "bg-teal-500/15 text-teal-300 border-teal-400/30",
+        iconBg: "bg-teal-500/20 text-teal-400 border-teal-400/30",
+        btn: "bg-teal-600 hover:bg-teal-500 text-white",
+        borderHover: "hover:border-teal-500/50",
+        extraIcon: "text-teal-400"
+      },
+      blue: {
+        badge: "bg-blue-500/15 text-blue-300 border-blue-400/30",
+        iconBg: "bg-blue-500/20 text-blue-400 border-blue-400/30",
+        btn: "bg-blue-600 hover:bg-blue-500 text-white",
+        borderHover: "hover:border-blue-500/50",
+        extraIcon: "text-blue-400"
+      },
+      violet: {
+        badge: "bg-violet-500/15 text-violet-300 border-violet-400/30",
+        iconBg: "bg-violet-500/20 text-violet-400 border-violet-400/30",
+        btn: "bg-violet-600 hover:bg-violet-500 text-white",
+        borderHover: "hover:border-violet-500/50",
+        extraIcon: "text-violet-400"
       }
     };
 
-    const grid = document.getElementById("lessons-grid");
-    grid.innerHTML = lessons.map((lesson) => {
+    let activeUnit = "all";
+
+    const totalLessons = units.reduce((sum, u) => sum + u.lessons.length, 0);
+    document.getElementById("header-stats").innerHTML = `
+      <i class="fa-solid fa-layer-group text-teal-400"></i>
+      <span>${units.length} Units &bull; ${totalLessons} Interactive Lessons</span>
+    `;
+
+    function renderFilters() {
+      const filtersEl = document.getElementById("unit-filters");
+      const options = [
+        { id: "all", label: `All Units (${totalLessons})` },
+        ...units.map((u) => ({
+          id: u.id,
+          label: `${u.number}: ${u.title.split(":")[0]} (${u.lessons.length})`
+        }))
+      ];
+
+      filtersEl.innerHTML = options.map((opt) => {
+        const isActive = activeUnit === opt.id;
+        return `
+          <button
+            type="button"
+            data-filter="${opt.id}"
+            aria-pressed="${isActive}"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+              isActive
+                ? "bg-white text-slate-950 border-white shadow-sm"
+                : "bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white"
+            }"
+          >
+            ${opt.label}
+          </button>
+        `;
+      }).join("");
+
+      filtersEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeUnit = btn.dataset.filter;
+          renderFilters();
+          renderUnits();
+        });
+      });
+    }
+
+    function renderLessonCard(lesson) {
       const st = accentStyles[lesson.accent] || accentStyles.rose;
-      const homeworkButton = lesson.homework
-        ? `<a href="${lesson.homework}" target="_blank" rel="noopener"
-              class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-2">
-             <i class="fa-solid fa-pen-to-square text-rose-400"></i>
-             <span>Homework Match-Up Quiz</span>
-           </a>`
-        : "";
+      const extrasHtml = (lesson.extras || []).map((item) => `
+        <a href="${item.href}" target="_blank" rel="noopener"
+           class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-2">
+          <i class="fa-solid ${item.icon || 'fa-file-lines'} ${st.extraIcon}"></i>
+          <span>${item.label}</span>
+        </a>
+      `).join("");
 
       return `
         <article class="bg-slate-900/90 border border-slate-800 ${st.borderHover} rounded-2xl p-6 flex flex-col justify-between shadow-xl transition duration-200">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="font-math text-xs font-bold px-2.5 py-1 rounded-lg border ${st.badge}">
-                Lesson ${lesson.number} • ${lesson.tag}
+                Lesson ${lesson.number} &bull; ${lesson.tag}
               </span>
-              <div class="w-9 h-9 rounded-xl border ${st.iconBg} flex items-center justify-center text-sm">
+              <div class="w-9 h-9 rounded-xl border ${st.iconBg} flex items-center justify-center text-sm shrink-0">
                 <i class="fa-solid ${lesson.icon}"></i>
               </div>
             </div>
 
-            <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+            <h4 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
               ${lesson.title}
-            </h3>
+            </h4>
             <p class="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
               ${lesson.subtitle}
             </p>
@@ -179,11 +328,48 @@
               <i class="fa-solid fa-chalkboard-user"></i>
               <span>Launch Lesson Slides</span>
             </a>
-            ${homeworkButton}
+            ${extrasHtml}
           </div>
         </article>
       `;
-    }).join("");
+    }
+
+    function renderUnits() {
+      const container = document.getElementById("units-container");
+      const visibleUnits = activeUnit === "all"
+        ? units
+        : units.filter((u) => u.id === activeUnit);
+
+      container.innerHTML = visibleUnits.map((unit) => {
+        const st = accentStyles[unit.accent] || accentStyles.rose;
+        return `
+          <section id="${unit.id}" class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl border ${st.iconBg} flex items-center justify-center text-base shrink-0">
+                  <i class="fa-solid ${unit.icon}"></i>
+                </div>
+                <div>
+                  <p class="font-math text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">${unit.number}</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">${unit.title}</h3>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">${unit.description}</p>
+                </div>
+              </div>
+              <span class="font-math text-xs font-bold px-3 py-1.5 rounded-lg border ${st.badge}">
+                ${unit.lessons.length} Lessons
+              </span>
+            </div>
+
+            <div class="grid ${unit.gridClass} gap-6">
+              ${unit.lessons.map(renderLessonCard).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    renderFilters();
+    renderUnits();
   </script>
 </body>
 </html>
