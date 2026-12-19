@@ -729,6 +729,29 @@
     text-align: center;
     font-style: italic;
   }
+  .santa-clue-toggle {
+    cursor: pointer;
+    user-select: none;
+    border-radius: 7px;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .clue-text.santa-clue-toggle {
+    padding: 4px 6px;
+    margin: -4px -6px;
+  }
+  .clue-text.santa-clue-toggle:hover {
+    background: var(--cream);
+  }
+  .hint-hidden.santa-clue-toggle:hover {
+    background: #eae0cc;
+    color: var(--evergreen);
+  }
+  .poster-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
   .answer-box {
     display: none;
     background: #fdf0ef;
@@ -1368,10 +1391,10 @@
       <div>
         <div class="eyebrow">Round 5 · 10 Points · Full Name Required (2026 Lineup)</div>
         <h2>🎅 Secret Santas</h2>
-        <p class="slide-desc">Faces start disguised with the Santa hat, hollow-rim glasses &amp; beard overlay. Click Reveal to unmask, or click any portrait to zoom.</p>
+        <p class="slide-desc">Faces start disguised with the Santa hat, hollow-rim glasses &amp; beard overlay. Toggle each card's clue individually, click Reveal to unmask, or click any portrait to zoom.</p>
       </div>
       <div class="head-actions">
-        <button class="btn btn-dark" onclick="toggleHints('santa')">Toggle Clues</button>
+        <button class="btn btn-dark" id="santa-all-clues-btn" onclick="toggleHints('santa')" aria-pressed="true">Hide All Clues</button>
         <button class="btn btn-cran" onclick="revealAll('#santa-grid .poster-card')">Reveal All</button>
         <button class="btn btn-light" onclick="hideAll('#santa-grid .poster-card')">Hide All</button>
       </div>
@@ -1554,6 +1577,7 @@ const slides = Array.from(document.querySelectorAll('.slide'));
 let currentSlide = 0;
 let teacherMode = false;
 let hintsVisible = { film: false, santa: true };
+let santaClueVisible = Object.fromEntries(SANTAS.map(s => [s.n, true]));
 let teams = [
   { name: "Team 1", score: 0 },
   { name: "Team 2", score: 0 },
@@ -2001,8 +2025,8 @@ function buildPosterRound(type, items, containerId) {
         </div>
         <div class="poster-body">
           ${!isSanta ? `<div class="film-step-placeholder" onclick="cycleStep('#card-${key}')">Click to show film</div>` : ''}
-          <div class="clue-text" id="clue-${key}" style="display:${hintsVisible[type] ? 'block' : 'none'}">${esc(item.hint)}</div>
-          <div class="hint-hidden" id="hintoff-${key}" style="display:${hintsVisible[type] ? 'none' : 'block'}">${isSanta ? 'Clue hidden' : 'Use visual clues'}</div>
+          <div class="clue-text${isSanta ? ' santa-clue-toggle' : ''}" id="clue-${key}" style="display:${(isSanta ? isSantaClueVisible(item.n) : hintsVisible[type]) ? 'block' : 'none'}"${isSanta ? ` onclick="toggleSantaClue(${item.n})" title="Click to hide clue"` : ''}>${esc(item.hint)}</div>
+          <div class="hint-hidden${isSanta ? ' santa-clue-toggle' : ''}" id="hintoff-${key}" style="display:${(isSanta ? isSantaClueVisible(item.n) : hintsVisible[type]) ? 'none' : 'block'}"${isSanta ? ` onclick="toggleSantaClue(${item.n})" title="Click to show clue"` : ''}>${isSanta ? 'Clue hidden' : 'Use visual clues'}</div>
           <div class="answer-box">${esc(item.title || item.name)}</div>
           <div class="img-path-tag teacher-block" id="imgtag-${key}">${esc(basePath)}.jpg</div>
           ${isSanta ? `<div class="hat-controls" title="Adjust hat/glasses overlay (saves in this browser)">
@@ -2017,7 +2041,10 @@ function buildPosterRound(type, items, containerId) {
           <div class="poster-footer">
             ${!isSanta
               ? `<button class="btn btn-sm btn-dark" id="filmbtn-${item.n}" onclick="cycleStep('#card-${key}')">Show Film</button>`
-              : `<button class="btn btn-sm btn-light" onclick="toggleOne('#card-${key}')">Reveal</button>`}
+              : `<div class="poster-btn-group">
+                   <button class="btn btn-sm btn-light" onclick="toggleOne('#card-${key}')">Reveal</button>
+                   <button type="button" class="btn btn-sm ${isSantaClueVisible(item.n) ? 'btn-light' : 'btn-dark'}" id="cluebtn-santa-${item.n}" onclick="toggleSantaClue(${item.n})" aria-pressed="${isSantaClueVisible(item.n)}">${isSantaClueVisible(item.n) ? 'Hide Clue' : 'Show Clue'}</button>
+                 </div>`}
             <span class="teacher-only" style="gap:4px;">
               <label class="btn btn-sm btn-dark" style="cursor:pointer;" title="Temporary browser-only image">+ Photo
                 <input type="file" accept="image/*" class="hidden-input" onchange="handleFilePhoto('${key}', this)" />
@@ -2032,6 +2059,7 @@ function buildPosterRound(type, items, containerId) {
 
   updateRoundStatus(type);
   if (!isSanta) syncFilmButtons();
+  else syncSantaClues();
 }
 
 function syncFilmButtons() {
@@ -2205,7 +2233,49 @@ function hideAll(selector) {
   syncFilmButtons();
 }
 
+function isSantaClueVisible(n) {
+  return santaClueVisible[n] !== false;
+}
+
+function toggleSantaClue(n) {
+  santaClueVisible[n] = !isSantaClueVisible(n);
+  syncSantaClues();
+}
+
+function syncSantaClues() {
+  let shownCount = 0;
+  SANTAS.forEach(item => {
+    const key = `santa-${item.n}`;
+    const shown = isSantaClueVisible(item.n);
+    if (shown) shownCount++;
+    const c = document.getElementById(`clue-${key}`);
+    const h = document.getElementById(`hintoff-${key}`);
+    const btn = document.getElementById(`cluebtn-santa-${item.n}`);
+    if (c) c.style.display = shown ? 'block' : 'none';
+    if (h) h.style.display = shown ? 'none' : 'block';
+    if (btn) {
+      btn.textContent = shown ? 'Hide Clue' : 'Show Clue';
+      btn.className = shown ? 'btn btn-sm btn-light' : 'btn btn-sm btn-dark';
+      btn.setAttribute('aria-pressed', String(shown));
+    }
+  });
+  const allBtn = document.getElementById('santa-all-clues-btn');
+  if (allBtn) {
+    const allShown = shownCount === SANTAS.length;
+    allBtn.textContent = allShown ? 'Hide All Clues' : 'Show All Clues';
+    allBtn.setAttribute('aria-pressed', String(allShown));
+  }
+  hintsVisible.santa = shownCount === SANTAS.length;
+}
+
 function toggleHints(type) {
+  if (type === 'santa') {
+    const allShown = SANTAS.every(item => isSantaClueVisible(item.n));
+    const nextState = !allShown;
+    SANTAS.forEach(item => { santaClueVisible[item.n] = nextState; });
+    syncSantaClues();
+    return;
+  }
   hintsVisible[type] = !hintsVisible[type];
   const items = type === 'film' ? FILMS : SANTAS;
   items.forEach(item => {
