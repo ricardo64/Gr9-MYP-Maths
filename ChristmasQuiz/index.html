@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<title>Grade 9 Christmas Quiz — 2026 Interactive Edition</title>
+<style>
+  :root {
+    --evergreen: #103628;
+    --evergreen-deep: #0b261c;
+    --evergreen-soft: #1a4d3a;
+    --ivory: #faf6ee;
+    --cream: #f1e9d9;
+    --card: #fffdf8;
+    --cranberry: #a62426;
+    --cranberry-dark: #841b1d;
+    --gold: #c99a3b;
+    --gold-soft: #efe1be;
+    --ok-bg: #e7f4ed;
+    --ok-fg: #135b38;
+    --warn-bg: #fdf3de;
+    --warn-fg: #7e5208;
+    --ink: #1e2421;
+    --muted: #5d6761;
+    --border: #dfd3bc;
+    --shadow: 0 12px 32px rgba(16, 54, 40, 0.14);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--evergreen-deep);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  body.teacher-active .teacher-banner { display: flex; }
+
+  /* Falling snow canvas */
+  #snow-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.72;
+  }
+  body.no-snow #snow-canvas { display: none; }
+
+  /* Top Control Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 38, 28, 0.96);
+    backdrop-filter: blur(8px);
+    color: var(--ivory);
+    border-bottom: 1px solid rgba(201, 154, 59, 0.35);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: var(--gold-soft);
+  }
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,154,59,0.28);
+  }
+
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .pill {
+    border: 1px solid rgba(250, 246, 238, 0.22);
+    background: transparent;
+    color: var(--ivory);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .pill:hover { background: rgba(255,255,255,0.12); }
+  .pill.active {
+    background: var(--gold);
+    color: var(--evergreen-deep);
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .btn {
+    border: 1px solid rgba(250, 246, 238, 0.26);
+    background: rgba(255,255,255,0.08);
+    color: var(--ivory);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,0.18); }
+  .btn.active-teacher {
+    background: var(--cranberry);
+    border-color: #f3b2b3;
+    color: #fff;
+  }
+  .btn.btn-gold {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--evergreen-deep);
+  }
+  .btn.btn-gold:hover { background: #ddb04f; }
+  .btn.btn-dark {
+    background: var(--evergreen);
+    border-color: var(--evergreen);
+    color: var(--ivory);
+  }
+  .btn.btn-dark:hover { background: var(--evergreen-soft); }
+  .btn.btn-light {
+    background: var(--cream);
+    border-color: var(--border);
+    color: var(--evergreen);
+  }
+  .btn.btn-light:hover { background: #e8dcc4; }
+  .btn.btn-cran {
+    background: var(--cranberry);
+    border-color: var(--cranberry);
+    color: #fff;
+  }
+  .btn.btn-cran:hover { background: var(--cranberry-dark); }
+  .btn-sm { padding: 4px 8px; font-size: 0.74rem; border-radius: 6px; }
+
+  .teacher-banner {
+    display: none;
+    position: sticky;
+    top: 52px;
+    z-index: 45;
+    background: var(--cranberry);
+    color: #fff;
+    padding: 6px 18px;
+    font-size: 0.82rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  /* Main Stage */
+  .stage-wrap {
+    position: relative;
+    z-index: 5;
+    max-width: 1280px;
+    margin: 22px auto 110px;
+    padding: 0 18px;
+  }
+
+  .slide {
+    display: none;
+    background: var(--ivory);
+    border-radius: 22px;
+    padding: 34px 38px 36px;
+    box-shadow: var(--shadow);
+    border: 2px solid rgba(201, 154, 59, 0.45);
+    min-height: 600px;
+    animation: fadeIn 0.25s ease;
+  }
+  .slide.active { display: block; }
+
+  .slide.cover-slide {
+    background: radial-gradient(circle at top right, #1b523d 0%, var(--evergreen) 55%, var(--evergreen-deep) 100%);
+    color: var(--ivory);
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 58px 32px;
+  }
+  .slide.cover-slide.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cranberry);
+    margin-bottom: 6px;
+  }
+  .cover-slide .eyebrow { color: var(--gold-soft); }
+
+  h1, h2, h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    margin: 0;
+  }
+  .cover-slide h1 {
+    font-size: clamp(2.8rem, 5.8vw, 4.7rem);
+    letter-spacing: -0.02em;
+    color: var(--ivory);
+    margin-top: 8px;
+  }
+  .cover-sub {
+    font-size: 1.25rem;
+    color: rgba(250, 246, 238, 0.86);
+    max-width: 680px;
+    margin: 16px auto 32px;
+    line-height: 1.5;
+  }
+  .cover-divider {
+    width: 110px;
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--cranberry), var(--gold));
+    margin: 18px auto 0;
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 900px;
+    margin: 28px auto 34px;
+  }
+  .cover-tile {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(201,154,59,0.4);
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .cover-tile:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.14);
+  }
+  .cover-tile strong {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin-bottom: 4px;
+  }
+  .cover-tile span {
+    font-family: Georgia, serif;
+    font-size: 1.05rem;
+    color: #fff;
+  }
+
+  /* Round Header */
+  .slide-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid var(--border);
+  }
+  .slide-head h2 {
+    font-size: clamp(1.8rem, 3vw, 2.45rem);
+    color: var(--evergreen);
+  }
+  .slide-desc {
+    color: var(--muted);
+    margin: 6px 0 0;
+    font-size: 0.98rem;
+  }
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Teacher-only elements */
+  .teacher-only { display: none !important; }
+  body.teacher-active .teacher-only { display: inline-flex !important; }
+  .teacher-block { display: none !important; }
+  body.teacher-active .teacher-block { display: block !important; }
+
+  .repo-status-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    margin-bottom: 16px;
+    font-size: 0.82rem;
+    color: var(--evergreen);
+  }
+  body.teacher-active .repo-status-bar { display: flex; }
+
+  /* Round 1: Music Grid */
+  .music-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .track-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .track-card.playing {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,154,59,0.22);
+  }
+  .track-card.loading {
+    border-color: #3a7ca5;
+    box-shadow: 0 0 0 3px rgba(58,124,165,0.2);
+  }
+  .track-err {
+    font-size: 0.72rem;
+    line-height: 1.3;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    border: 1px solid #ead19a;
+  }
+  .track-err:empty { display: none !important; }
+  .track-err.is-error {
+    background: #fdf0ef;
+    color: var(--cranberry-dark);
+    border-color: #ecc4c5;
+  }
+  .yt-dock {
+    position: fixed;
+    right: 18px;
+    bottom: 72px;
+    width: 320px;
+    background: var(--evergreen-deep);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+    transform: translateY(14px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  body.teacher-active.yt-preview-open .yt-dock {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 65;
+    transform: translateY(0);
+  }
+  .yt-dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: var(--cranberry);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .yt-player-frame {
+    width: 320px;
+    height: 200px;
+    background: #000;
+  }
+  .yt-player-frame iframe {
+    width: 320px;
+    height: 200px;
+    border: 0;
+    display: block;
+  }
+  .yt-link-btn {
+    border: 1px solid #c9d4ce;
+    background: #f5f8f6;
+    color: var(--evergreen);
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .yt-link-btn:hover { background: #e6eee9; }
+  .track-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .num-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--evergreen);
+    color: var(--ivory);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .track-info { flex: 1; min-width: 0; }
+  .track-mystery {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--evergreen);
+  }
+  .track-answer {
+    display: none;
+    font-size: 0.92rem;
+    color: var(--cranberry-dark);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .track-card.revealed .track-answer,
+  body.teacher-active .track-answer { display: block; }
+  .track-card.revealed .track-mystery,
+  body.teacher-active .track-mystery { display: none; }
+  .clip-bar {
+    height: 6px;
+    background: var(--cream);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .clip-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cranberry), var(--gold));
+    transition: width 0.1s linear;
+  }
+  .track-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .start-sec {
+    width: 52px;
+    padding: 3px 5px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .yt-link {
+    text-decoration: none;
+    background: #fff0f0;
+    color: var(--cranberry);
+    border: 1px solid #ecc4c5;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .yt-link:hover { background: #fbe1e1; }
+
+  .bonus-carol-box {
+    margin-top: 18px;
+    background: linear-gradient(135deg, #103628 0%, #194c39 100%);
+    color: var(--ivory);
+    border-radius: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--gold);
+  }
+  .bonus-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .bonus-head h3 { font-size: 1.08rem; color: var(--gold-soft); }
+  .carol-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .carol-chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(201,154,59,0.45);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .carol-chip:hover { background: rgba(255,255,255,0.2); }
+  .carol-chip.playing { background: var(--gold); color: var(--evergreen-deep); font-weight: 700; }
+
+  /* Film & Secret Santa Cards */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .poster-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+    position: relative;
+  }
+  .poster-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .poster-card.dragover { border: 2.5px dashed var(--cranberry); background: #fff4ec; }
+
+  .poster-visual {
+    height: 156px;
+    background: linear-gradient(160deg, #164433 0%, #0d2a1f 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-visual.santa-bg {
+    height: 184px;
+    background: linear-gradient(160deg, #8b1e20 0%, #5a1214 100%);
+  }
+  .poster-visual.has-photo {
+    background: #1b221e;
+    cursor: zoom-in;
+  }
+  .poster-visual.has-photo .emoji-cluster,
+  .poster-visual.has-photo .visual-tag {
+    visibility: hidden;
+  }
+  .poster-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .poster-visual.santa-bg img {
+    object-position: center 18%;
+  }
+  .poster-visual.has-photo img {
+    opacity: 1;
+  }
+  .zoom-hint {
+    display: none;
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    z-index: 4;
+    background: rgba(11, 38, 28, 0.78);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .poster-visual.has-photo:hover .zoom-hint { display: inline-block; }
+
+  .poster-visual .card-num {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    background: rgba(11, 38, 28, 0.88);
+    color: var(--gold-soft);
+    border: 1px solid rgba(201,154,59,0.6);
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .emoji-cluster {
+    font-size: 1.95rem;
+    line-height: 1.25;
+    letter-spacing: 0.08em;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+  }
+  .visual-tag {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    opacity: 0.92;
+  }
+  .poster-body {
+    padding: 10px 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .clue-text {
+    font-size: 0.79rem;
+    line-height: 1.38;
+    color: var(--ink);
+    min-height: 44px;
+  }
+  .hint-hidden {
+    background: var(--cream);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    text-align: center;
+    font-style: italic;
+  }
+  .answer-box {
+    display: none;
+    background: #fdf0ef;
+    border: 1px solid #ecc4c5;
+    color: var(--cranberry-dark);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: center;
+  }
+  .poster-card.revealed .answer-box,
+  body.teacher-active .poster-card .answer-box { display: block; }
+
+  .img-path-tag {
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 0.65rem;
+    line-height: 1.3;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    word-break: break-all;
+  }
+  .img-path-tag.loaded-repo {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+  .img-path-tag.loaded-local {
+    background: #e9effd;
+    color: #21438a;
+  }
+
+  .poster-footer {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Lightbox for full-screen photo projection */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(8, 22, 16, 0.92);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: min(92vw, 1080px);
+    max-height: 78vh;
+    border-radius: 16px;
+    border: 3px solid var(--gold);
+    box-shadow: 0 22px 60px rgba(0,0,0,0.55);
+    object-fit: contain;
+    background: #111;
+  }
+  .lightbox-cap {
+    margin-top: 14px;
+    color: var(--gold-soft);
+    font-family: Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Round 3: Languages */
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .lang-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .lang-card:hover { border-color: var(--gold); background: #fffaf0; }
+  .lang-left { display: flex; align-items: center; gap: 12px; }
+  .lang-phrase {
+    font-family: Georgia, serif;
+    font-size: 1.24rem;
+    font-weight: 700;
+    color: var(--evergreen);
+  }
+  .lang-answer {
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--muted);
+    min-width: 112px;
+    text-align: center;
+  }
+  .lang-card.revealed .lang-answer,
+  body.teacher-active .lang-card .lang-answer {
+    background: var(--cranberry);
+    color: #fff;
+  }
+
+  /* Round 4: Knowledge */
+  .trivia-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .trivia-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .trivia-card:hover { border-color: var(--gold); }
+  .trivia-q {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--evergreen);
+    line-height: 1.38;
+  }
+  .trivia-a {
+    display: none;
+    margin-left: 42px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--cranberry-dark);
+    background: #fdf0ef;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border-left: 4px solid var(--cranberry);
+  }
+  .trivia-card.revealed .trivia-a,
+  body.teacher-active .trivia-card .trivia-a { display: block; }
+
+  /* Round 6: Anagrams */
+  .anagram-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .anagram-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .anagram-card:hover { border-color: var(--gold); }
+  .anagram-scramble {
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 1.22rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--evergreen);
+  }
+  .anagram-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .anagram-sol {
+    display: none;
+    font-weight: 800;
+    font-size: 0.96rem;
+    background: var(--cranberry);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .anagram-card.revealed .anagram-sol,
+  body.teacher-active .anagram-card .anagram-sol { display: inline-block; }
+
+  /* Podium */
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .podium-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 18px;
+    text-align: center;
+  }
+  .podium-card.leader {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #fff9e8 0%, #fffdf8 100%);
+    box-shadow: 0 10px 26px rgba(201,154,59,0.22);
+  }
+  .podium-rank { font-size: 2.2rem; }
+  .podium-name {
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--evergreen);
+    margin: 8px 0 6px;
+  }
+  .podium-score {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--cranberry);
+  }
+
+  /* Sticky Bottom Scoreboard & Nav */
+  .scorebar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 48;
+    background: rgba(11, 38, 28, 0.96);
+    border-top: 2px solid rgba(201, 154, 59, 0.48);
+    padding: 9px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--ivory);
+  }
+  .teams-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .team-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(250,246,238,0.18);
+    border-radius: 10px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .team-name {
+    background: transparent;
+    border: none;
+    color: var(--gold-soft);
+    font-weight: 700;
+    font-size: 0.82rem;
+    width: 78px;
+    outline: none;
+  }
+  .team-name:focus { border-bottom: 1px solid var(--gold); }
+  .team-pts {
+    font-size: 1rem;
+    font-weight: 800;
+    min-width: 30px;
+    text-align: center;
+    color: #fff;
+  }
+  .pt-btn {
+    border: none;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 6px;
+    cursor: pointer;
+  }
+  .pt-btn:hover { background: var(--gold); color: var(--evergreen-deep); }
+
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(201,154,59,0.5);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--gold-soft);
+  }
+  .timer-pill.urgent { background: var(--cranberry); color: #fff; border-color: #fff; }
+
+  .slide-nav-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tip-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  input[type="file"].hidden-input { display: none; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 820px) {
+    .slide { padding: 22px 18px 26px; }
+    .music-layout, .lang-grid, .trivia-grid, .anagram-grid { grid-template-columns: 1fr; }
+    .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<!-- Top Header -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>G9 Christmas Quiz 2026</span>
+  </div>
+
+  <nav class="nav-pills" id="nav-pills" aria-label="Quiz slides"></nav>
+
+  <div class="controls">
+    <div class="timer-pill" id="global-timer">
+      <span id="timer-display">00:30</span>
+      <button class="pt-btn" onclick="startGlobalTimer(30)" title="Start 30s">30s</button>
+      <button class="pt-btn" onclick="startGlobalTimer(60)" title="Start 60s">60s</button>
+      <button class="pt-btn" onclick="stopGlobalTimer()" title="Stop">■</button>
+    </div>
+    <button class="btn" id="teacher-toggle" onclick="toggleTeacherMode()" title="Shortcut: T">🎓 Teacher Mode</button>
+    <button class="btn" onclick="toggleSnow()" title="Toggle snow">❄️</button>
+    <button class="btn" onclick="toggleFullscreen()" title="Shortcut: F">⛶</button>
+  </div>
+</header>
+
+<div class="teacher-banner">
+  <span><strong>Teacher Mode ON:</strong> Answers, YouTube status, start seconds, expected <code>images/</code> filenames, and upload tools are visible. Press <strong>T</strong> to hide before projecting!</span>
+  <button class="btn btn-sm" onclick="toggleTeacherMode()">Hide Answers (Projector Mode)</button>
+</div>
+
+<main class="stage-wrap">
+
+  <!-- SLIDE 0: COVER -->
+  <section class="slide cover-slide active" data-title="Start">
+    <div class="eyebrow">Grade 9 · 2026 Interactive Edition</div>
+    <h1>Christmas Quiz</h1>
+    <div class="cover-divider"></div>
+    <p class="cover-sub">Six festive rounds. Ten points each. Click any tile below (or use <strong>← / →</strong> arrow keys) to move through the quiz. Keep scores live along the bottom bar!</p>
+
+    <div class="cover-grid">
+      <div class="cover-tile" onclick="goSlide(1)"><strong>Round 1 · 10 pts</strong><span>🎵 Music Hits</span></div>
+      <div class="cover-tile" onclick="goSlide(2)"><strong>Round 2 · 10 pts</strong><span>🎬 Name the Film</span></div>
+      <div class="cover-tile" onclick="goSlide(3)"><strong>Round 3 · 10 pts</strong><span>🌍 Merry Christmas</span></div>
+      <div class="cover-tile" onclick="goSlide(4)"><strong>Round 4 · 10 pts</strong><span>🧠 Knowledge</span></div>
+      <div class="cover-tile" onclick="goSlide(5)"><strong>Round 5 · 10 pts</strong><span>🎅 Secret Santas</span></div>
+      <div class="cover-tile" onclick="goSlide(6)"><strong>Round 6 · 10 pts</strong><span>🔤 Anagrams</span></div>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn btn-gold" style="padding:12px 24px; font-size:1rem;" onclick="goSlide(1)">Start Round 1 →</button>
+      <button class="btn" style="padding:12px 20px; font-size:0.95rem;" onclick="toggleTeacherMode()">Open Teacher Setup</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 1: ROUND 1 MUSIC -->
+  <section class="slide" data-title="R1: Music">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Round 1 · 10 Points (½ mark song + ½ mark artist)</div>
+        <h2>🎵 Music Round</h2>
+        <p class="slide-desc">Press Play on each track for a hidden 10-second clip with automatic fade-out and end chime. In <strong>Teacher Mode (T)</strong>, set start seconds, swap blocked YouTube links, or attach local MP3/M4A files.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-cran" onclick="revealAll('#music-grid .track-card')">Reveal All</button>
+        <button class="btn btn-light" onclick="hideAll('#music-grid .track-card')">Hide All</button>
+      </div>
+    </div>
+
+    <div class="repo-status-bar" id="yt-status-bar">
+      <span id="yt-status-text">Initializing hidden YouTube player...</span>
+      <span style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-sm btn-dark" id="yt-preview-btn" onclick="toggleYtPreview()">👁 Show Mini Player</button>
+        <button type="button" class="btn btn-sm btn-light" onclick="resetMusicOverrides()" title="Reset saved start times & custom YouTube links">Reset Setup</button>
+      </span>
+    </div>
+
+    <div class="music-layout" id="music-grid"></div>
+
+    <!-- Built-in Public Domain Audio Tiebreaker -->
+    <div class="bonus-carol-box">
+      <div class="bonus-head">
+        <h3>🔔 Built-in Tiebreaker: Mystery Carol Clips (100% Offline Audio)</h3>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-sm btn-gold" id="carol-reveal-btn" onclick="toggleCarolNames()">Show Carol Names</button>
+          <button class="btn btn-sm" onclick="stopCarol()">Stop Audio</button>
+        </div>
+      </div>
+      <div class="carol-grid" id="carol-grid"></div>
+    </div>
+    <p class="tip-note">Tip: Use the <strong>+½</strong> button on the scoreboard below for half-marks (title only or artist only). Use <strong>⏱</strong> beside any track for a silent 10-second timer.</p>
+  </section>
+
+  <!-- SLIDE 2: ROUND 2 FILM -->
+  <section class="slide" data-title="R2: Film">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Round 2 · 10 Points · Full Film Title Required</div>
+        <h2>🎬 Name the Film</h2>
+        <p class="slide-desc">Click any loaded photo to zoom in full screen for the classroom. If an image file isn't in your <code>images/</code> folder yet, the emoji poster clue appears automatically.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-dark" onclick="toggleHints('film')">Toggle Text Hints</button>
+        <button class="btn btn-cran" onclick="revealAll('#film-grid .poster-card')">Reveal All</button>
+        <button class="btn btn-light" onclick="hideAll('#film-grid .poster-card')">Hide All</button>
+      </div>
+    </div>
+    <div class="repo-status-bar">
+      <span id="status-film">Checking <code>images/</code> folder...</span>
+      <span>Accepts lowercase <code>.jpg</code>, <code>.png</code>, <code>.jpeg</code>, or <code>.webp</code> (GitHub Pages is case-sensitive).</span>
+    </div>
+    <div class="poster-grid" id="film-grid"></div>
+    <p class="tip-note teacher-block">Teacher Mode: Upload movie stills into your repo's <code>images/</code> folder using the exact filename shown under each card. Temporary <strong>+ Photo</strong> drops only save in this browser.</p>
+  </section>
+
+  <!-- SLIDE 3: ROUND 3 MERRY CHRISTMAS LANGUAGES -->
+  <section class="slide" data-title="R3: Languages">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Round 3 · 10 Points · European Languages</div>
+        <h2>🌍 Merry Christmas Around Europe</h2>
+        <p class="slide-desc">Name the exact language for each festive greeting. Click any row to reveal the answer.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-cran" onclick="revealAll('#lang-grid .lang-card')">Reveal All</button>
+        <button class="btn btn-light" onclick="hideAll('#lang-grid .lang-card')">Hide All</button>
+      </div>
+    </div>
+    <div class="lang-grid" id="lang-grid"></div>
+  </section>
+
+  <!-- SLIDE 4: ROUND 4 KNOWLEDGE -->
+  <section class="slide" data-title="R4: Knowledge">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Round 4 · 10 Points · Festive Trivia</div>
+        <h2>🧠 Christmas Knowledge</h2>
+        <p class="slide-desc">Ten quick-fire Christmas facts and traditions. Click any question card to reveal the answer.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-cran" onclick="revealAll('#trivia-grid .trivia-card')">Reveal All</button>
+        <button class="btn btn-light" onclick="hideAll('#trivia-grid .trivia-card')">Hide All</button>
+      </div>
+    </div>
+    <div class="trivia-grid" id="trivia-grid"></div>
+  </section>
+
+  <!-- SLIDE 5: ROUND 5 SECRET SANTAS -->
+  <section class="slide" data-title="R5: Secret Santas">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Round 5 · 10 Points · Full Name Required (2026 Lineup)</div>
+        <h2>🎅 Secret Santas</h2>
+        <p class="slide-desc">Click any portrait to enlarge it on the projector. Missing files fall back cleanly to the emoji and text clues.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-dark" onclick="toggleHints('santa')">Toggle Clues</button>
+        <button class="btn btn-cran" onclick="revealAll('#santa-grid .poster-card')">Reveal All</button>
+        <button class="btn btn-light" onclick="hideAll('#santa-grid .poster-card')">Hide All</button>
+      </div>
+    </div>
+    <div class="repo-status-bar">
+      <span id="status-santa">Checking <code>images/</code> folder...</span>
+      <span>Accepts lowercase <code>.jpg</code>, <code>.png</code>, <code>.jpeg</code>, or <code>.webp</code>. Portraits auto-crop toward the face.</span>
+    </div>
+    <div class="poster-grid" id="santa-grid"></div>
+    <p class="tip-note teacher-block">Teacher Mode: Upload celebrity portraits into <code>images/</code> using the exact filename on each card. Use <strong>✕</strong> on any card to clear a temporary browser override.</p>
+  </section>
+
+  <!-- SLIDE 6: ROUND 6 ANAGRAMS -->
+  <section class="slide" data-title="R6: Anagrams">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Round 6 · 10 Points · Unscramble Each Festive Word</div>
+        <h2>🔤 Christmas Anagrams</h2>
+        <p class="slide-desc">Every clue uses the exact letters of its festive answer. Click any card to reveal!</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-cran" onclick="revealAll('#anagram-grid .anagram-card')">Reveal All</button>
+        <button class="btn btn-light" onclick="hideAll('#anagram-grid .anagram-card')">Hide All</button>
+      </div>
+    </div>
+    <div class="anagram-grid" id="anagram-grid"></div>
+  </section>
+
+  <!-- SLIDE 7: FINAL PODIUM -->
+  <section class="slide" data-title="Scores">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Final Standings · Out of 60 Points</div>
+        <h2>🏆 Leaderboard &amp; Podium</h2>
+        <p class="slide-desc">Edit team names and adjust scores along the bottom bar—standings update automatically!</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-gold" onclick="celebrate()">🎉 Celebrate Winner</button>
+        <button class="btn btn-light" onclick="resetScores()">Reset All Scores</button>
+      </div>
+    </div>
+    <div class="podium-grid" id="podium-grid"></div>
+    <div style="text-align:center; margin-top:26px;">
+      <p style="font-family:Georgia,serif; font-size:1.25rem; color:var(--evergreen);">Need a tiebreaker? Jump back to <strong>Round 1</strong> and play a <strong>Mystery Carol Clip</strong>! 🔔</p>
+      <button class="btn btn-dark" onclick="goSlide(1)">← Back to Tiebreaker Carols</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Full-screen photo lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()" role="dialog" aria-modal="true" aria-label="Zoomed quiz photo">
+  <img id="lightbox-img" src="" alt="Enlarged quiz image" />
+  <div class="lightbox-cap" id="lightbox-cap"></div>
+</div>
+
+<!-- Hidden YouTube Player (invisible to students; toggleable in Teacher Mode only) -->
+<div class="yt-dock" id="yt-dock" aria-hidden="true">
+  <div class="yt-dock-head">
+    <span id="yt-dock-label">Hidden YouTube Deck</span>
+    <button type="button" class="btn btn-sm btn-dark" onclick="toggleYtPreview(false)">Hide</button>
+  </div>
+  <div class="yt-player-frame"><div id="yt-player"></div></div>
+</div>
+
+<!-- Bottom Scoreboard & Navigation -->
+<footer class="scorebar">
+  <div class="teams-row" id="teams-row"></div>
+  <div class="slide-nav-bottom">
+    <button class="btn btn-sm" onclick="prevSlide()">← Prev</button>
+    <span id="slide-counter" style="font-size:0.82rem; min-width:56px; text-align:center; color:var(--gold-soft); font-weight:700;">1 / 8</span>
+    <button class="btn btn-sm btn-gold" onclick="nextSlide()">Next →</button>
+  </div>
+</footer>
+
+<script>
+/* ================= CONFIG ================= */
+// Relative path so it works at root or inside any GitHub Pages repo/subfolder.
+const IMAGE_DIR = 'images/';
+// Extension fallback order if a file is missing (lowercase — GitHub Pages is case-sensitive).
+const IMAGE_EXTS = ['jpg', 'png', 'jpeg', 'webp'];
+const CLIP_DURATION_MS = 10000;
+const CLIP_FADE_MS = 600;
+const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
+
+/* ================= DATA ================= */
+const MUSIC_TRACKS = [
+  { n: 1, title: "Last Christmas", artist: "Wham!", yt: "https://youtu.be/E8gmARGvPlI" },
+  { n: 2, title: "All I Want for Christmas Is You", artist: "Mariah Carey", yt: "https://www.youtube.com/watch?v=yXQViqx6GMY" },
+  { n: 3, title: "Santa Doesn't Know You Like I Do", artist: "Sabrina Carpenter", yt: "https://www.youtube.com/watch?v=N3fknVEmefA" },
+  { n: 4, title: "Snowman", artist: "Sia", yt: "https://www.youtube.com/watch?v=gset79KMmt0" },
+  { n: 5, title: "Santa Tell Me", artist: "Ariana Grande", yt: "https://www.youtube.com/watch?v=nlR0MkrRklg" },
+  { n: 6, title: "It's Beginning to Look a Lot Like Christmas", artist: "Michael Bublé", yt: "https://www.youtube.com/watch?v=0bhsXykXxfg" },
+  { n: 7, title: "Underneath the Tree", artist: "Kelly Clarkson", yt: "https://www.youtube.com/watch?v=EM2Fnp_qnE8" },
+  { n: 8, title: "Merry Christmas", artist: "Ed Sheeran & Elton John", yt: "https://www.youtube.com/watch?v=Q_yuO8UNGmY" },
+  { n: 9, title: "Rockin' Around the Christmas Tree", artist: "Brenda Lee", yt: "https://www.youtube.com/watch?v=TFsZy9t-qDc" },
+  { n: 10, title: "Santa Claus Is Coming to Town", artist: "The Jackson 5", yt: "https://www.youtube.com/watch?v=HhiUOCo8LYQ" }
+];
+
+const CAROLS = [
+  { id: "c1", name: "Jingle Bells", notes: [["E4",0.25],["E4",0.25],["E4",0.5],["E4",0.25],["E4",0.25],["E4",0.5],["E4",0.25],["G4",0.25],["C4",0.35],["D4",0.15],["E4",0.9],["F4",0.25],["F4",0.25],["F4",0.35],["F4",0.15],["F4",0.25],["E4",0.25],["E4",0.25],["E4",0.2],["E4",0.25],["D4",0.25],["D4",0.25],["E4",0.25],["D4",0.5],["G4",0.5]] },
+  { id: "c2", name: "Silent Night", notes: [["G4",0.45],["A4",0.18],["G4",0.35],["E4",0.9],["G4",0.45],["A4",0.18],["G4",0.35],["E4",0.9],["D5",0.6],["D5",0.3],["B4",0.9],["C5",0.6],["C5",0.3],["G4",0.9]] },
+  { id: "c3", name: "We Wish You a Merry Christmas", notes: [["D4",0.3],["G4",0.3],["G4",0.18],["A4",0.18],["G4",0.18],["F#4",0.18],["E4",0.3],["E4",0.3],["E4",0.3],["A4",0.3],["A4",0.18],["B4",0.18],["A4",0.18],["G4",0.18],["F#4",0.3],["D4",0.3],["D4",0.3],["B4",0.3],["B4",0.18],["C5",0.18],["B4",0.18],["A4",0.18],["G4",0.3],["E4",0.3],["D4",0.2],["D4",0.2],["E4",0.3],["A4",0.3],["F#4",0.3],["G4",0.6]] },
+  { id: "c4", name: "O Tannenbaum", notes: [["C4",0.3],["F4",0.45],["F4",0.2],["F4",0.55],["G4",0.3],["A4",0.45],["A4",0.2],["A4",0.65],["A4",0.25],["G4",0.25],["A4",0.25],["Bb4",0.55],["E4",0.55],["G4",0.55],["F4",0.8]] },
+  { id: "c5", name: "Deck the Halls", notes: [["G4",0.35],["F4",0.18],["E4",0.3],["D4",0.3],["C4",0.3],["D4",0.3],["E4",0.3],["C4",0.3],["D4",0.18],["E4",0.18],["F4",0.18],["D4",0.18],["E4",0.35],["D4",0.18],["C4",0.3],["B3",0.3],["C4",0.7]] }
+];
+
+const FILMS = [
+  { n: 1, file: "film-1-grinch", title: "The Grinch", emoji: "🟢 ⛰️ 🐕 🎁", tag: "Animated · 2018", hint: "Green grumpy hermit & his loyal dog Max try to steal Christmas." },
+  { n: 2, file: "film-2-home-alone", title: "Home Alone", emoji: "🏠 😱 🎨 🍕", tag: "Comedy · 1990", hint: "An 8-year-old boy accidentally left behind defends his house from burglars." },
+  { n: 3, file: "film-3-love-actually", title: "Love Actually", emoji: "🇬🇧 📝 🐙 ✈️", tag: "Rom-Com · 2003", hint: "Interconnected London love stories leading up to Christmas Day." },
+  { n: 4, file: "film-4-elf", title: "Elf", emoji: "🧝 🍁 🍝 🏙️", tag: "Comedy · 2003", hint: "A human raised by Santa's elves heads to New York to find his dad." },
+  { n: 5, file: "film-5-the-holiday", title: "The Holiday", emoji: "🏡 ⇄ 🌴 ✈️", tag: "Rom-Com · 2006", hint: "Two women swap houses between England and California for Christmas." },
+  { n: 6, file: "film-6-polar-express", title: "The Polar Express", emoji: "🚂 🎟️ 🔔 ☕", tag: "Animated · 2004", hint: "A doubting boy rides a magical midnight steam train to the North Pole." },
+  { n: 7, file: "film-7-christmas-chronicles", title: "The Christmas Chronicles", emoji: "🎅 🛷 🎸 🦌", tag: "Adventure · 2018", hint: "Siblings accidentally crash Santa's sleigh and must save Christmas Eve." },
+  { n: 8, file: "film-8-red-one", title: "Red One", emoji: "🚨 💪 🐻‍❄️ 🎅", tag: "Action · 2024", hint: "Dwayne Johnson & Chris Evans team up to rescue a kidnapped Santa." },
+  { n: 9, file: "film-9-klaus", title: "Klaus", emoji: "✉️ ❄️ 🧸 🛷", tag: "Animated · 2019", hint: "Exiled postman Jesper befriends a reclusive toymaker in Smeerensburg." },
+  { n: 10, file: "film-10-arthur-christmas", title: "Arthur Christmas", emoji: "🚲 📦 🧶 🛸", tag: "Animated · 2011", hint: "Santa's youngest son rushes to deliver one overlooked bicycle." }
+];
+
+const LANGUAGES = [
+  { n: 1, phrase: "Joyeux Noël", lang: "French" },
+  { n: 2, phrase: "Καλά Χριστούγεννα (Kalá Christoúgenna)", lang: "Greek" },
+  { n: 3, phrase: "Nollaig Shona Duit", lang: "Irish" },
+  { n: 4, phrase: "Feliz Natal", lang: "Portuguese" },
+  { n: 5, phrase: "Boldog karácsonyt", lang: "Hungarian" },
+  { n: 6, phrase: "Vrolijk Kerstfeest", lang: "Dutch" },
+  { n: 7, phrase: "Hyvää joulua", lang: "Finnish" },
+  { n: 8, phrase: "Gleðileg jól", lang: "Icelandic" },
+  { n: 9, phrase: "Crăciun fericit", lang: "Romanian" },
+  { n: 10, phrase: "Feliz Navidad", lang: "Spanish" }
+];
+
+const TRIVIA = [
+  { n: 1, q: "How many gifts are given in total across all verses of “The Twelve Days of Christmas”?", a: "364 gifts" },
+  { n: 2, q: "What color are the berries of mistletoe?", a: "White" },
+  { n: 3, q: "In which country is Wigilia (with an extra empty place at the table) the Christmas Eve meal?", a: "Poland" },
+  { n: 4, q: "In which modern-day country did the real Saint Nicholas live?", a: "Turkey (bishop of Myra)" },
+  { n: 5, q: "Which German city is famous for Christmas Stollen and its historic Striezelmarkt?", a: "Dresden" },
+  { n: 6, q: "In Home Alone, which city is Kevin's family flying to when they leave him behind?", a: "Paris" },
+  { n: 7, q: "In the song, what is Frosty the Snowman's nose made of?", a: "A button" },
+  { n: 8, q: "Which horned folklore figure accompanies St. Nicholas on December 5 in Bavaria and Austria?", a: "Krampus" },
+  { n: 9, q: "Who wrote A Christmas Carol (published in 1843)?", a: "Charles Dickens" },
+  { n: 10, q: "What is the name of the Grinch's dog?", a: "Max" }
+];
+
+const SANTAS = [
+  { n: 1, file: "santa-1-friedrich-merz", name: "Friedrich Merz", emoji: "🇩🇪 🏛️", tag: "Politics", hint: "Federal Chancellor of Germany (CDU leader)." },
+  { n: 2, file: "santa-2-jamal-musiala", name: "Jamal Musiala", emoji: "⚽ 🔴", tag: "Football", hint: "23-year-old German midfielder starring for FC Bayern Munich." },
+  { n: 3, file: "santa-3-sabrina-carpenter", name: "Sabrina Carpenter", emoji: "🎤 ☕", tag: "Music", hint: "Pop star behind the holiday EP Fruitcake." },
+  { n: 4, file: "santa-4-lamine-yamal", name: "Lamine Yamal", emoji: "⚽ 🇪🇸", tag: "Football", hint: "Spanish winger for FC Barcelona; top-valued player in Dec 2026." },
+  { n: 5, file: "santa-5-ariana-grande", name: "Ariana Grande", emoji: "🫧 🎶", tag: "Music / Film", hint: "Sang 'Santa Tell Me' and plays Glinda in Wicked: For Good." },
+  { n: 6, file: "santa-6-jude-bellingham", name: "Jude Bellingham", emoji: "⚽ 🏴󠁧󠁢󠁥󠁮󠁧󠁿", tag: "Football", hint: "English midfielder starring for Real Madrid." },
+  { n: 7, file: "santa-7-king-charles", name: "King Charles III", emoji: "👑 🇬🇧", tag: "Royalty", hint: "British monarch whose Christmas speech broadcasts at 3 pm." },
+  { n: 8, file: "santa-8-jenna-ortega", name: "Jenna Ortega", emoji: "🖤 🎬", tag: "TV / Film", hint: "Stars as Wednesday Addams in Netflix's hit series Wednesday." },
+  { n: 9, file: "santa-9-billie-eilish", name: "Billie Eilish", emoji: "🎧 💙", tag: "Music", hint: "Released Hit Me Hard and Soft & a 2026 3D concert film." },
+  { n: 10, file: "santa-10-taylor-swift", name: "Taylor Swift", emoji: "✨ 🎸", tag: "Music", hint: "Pop superstar behind The Life of a Showgirl (2025/2026)." }
+];
+
+const ANAGRAMS = [
+  { n: 1, scramble: "CASUAL ANTS", words: "2 words", sol: "SANTA CLAUS" },
+  { n: 2, scramble: "RAGING BREED", words: "1 word", sol: "GINGERBREAD" },
+  { n: 3, scramble: "WOLF SNAKES", words: "1 word", sol: "SNOWFLAKES" },
+  { n: 4, scramble: "TICK SONG", words: "1 word", sol: "STOCKING" },
+  { n: 5, scramble: "MOTEL SITE", words: "1 word", sol: "MISTLETOE" },
+  { n: 6, scramble: "ENLIST", words: "1 word", sol: "TINSEL" },
+  { n: 7, scramble: "PEARL BOAR", words: "2 words", sol: "POLAR BEAR" },
+  { n: 8, scramble: "CUTER CRANK", words: "1 word", sol: "NUTCRACKER" },
+  { n: 9, scramble: "MEAN SNORT", words: "1 word", sol: "ORNAMENTS" },
+  { n: 10, scramble: "CALLED NIGHT", words: "1 word", sol: "CANDLELIGHT" }
+];
+
+/* ================= STATE ================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+let currentSlide = 0;
+let teacherMode = false;
+let hintsVisible = { film: false, santa: true };
+let teams = [
+  { name: "Team 1", score: 0 },
+  { name: "Team 2", score: 0 },
+  { name: "Team 3", score: 0 },
+  { name: "Team 4", score: 0 }
+];
+let customImages = {};
+let imageStates = { film: {}, santa: {} };
+let localAudioUrls = {};
+let customStartSecs = {};
+let customYtUrls = {};
+let clipTimers = {};
+let clipTickerId = null;
+let clipLoadTimeoutId = null;
+let activeAudio = null;
+let activeTrackN = null;
+let activeMode = null; // 'local' | 'youtube' | 'timer'
+let clipElapsedMs = 0;
+let clipLastTickMs = null;
+let localPlaying = false;
+let ytPlayer = null;
+let ytReady = false;
+let ytPlaying = false;
+let ytApiStatus = IS_HTTP ? 'loading' : 'local-file'; // 'loading' | 'ready' | 'unavailable' | 'local-file'
+let ytPreviewOpen = false;
+let ytErrorTracks = {};
+let pendingYtTrack = null;
+let ytApiWatchdogId = null;
+let globalTimerId = null;
+let globalRemaining = 30;
+let carolCtx = null;
+let carolStopFlag = false;
+let showCarolNames = false;
+
+try {
+  const savedTeams = JSON.parse(localStorage.getItem('g9_xmas_teams_2026') || 'null');
+  if (Array.isArray(savedTeams) && savedTeams.length === 4) teams = savedTeams;
+  customImages = JSON.parse(localStorage.getItem('g9_xmas_imgs_2026') || '{}') || {};
+  customStartSecs = JSON.parse(localStorage.getItem('g9_xmas_starts_2026') || '{}') || {};
+  customYtUrls = JSON.parse(localStorage.getItem('g9_xmas_yt_2026') || '{}') || {};
+} catch (e) {}
+
+const NOTE_FREQ = {
+  B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63,
+  F4: 349.23, "F#4": 369.99, G4: 392.00, A4: 440.00,
+  Bb4: 466.16, B4: 493.88, C5: 523.25, D5: 587.33
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+/* ================= RENDERERS ================= */
+function buildNav() {
+  const wrap = document.getElementById('nav-pills');
+  wrap.innerHTML = slides.map((s, i) =>
+    `<button class="pill ${i===0?'active':''}" onclick="goSlide(${i})">${esc(s.dataset.title)}</button>`
+  ).join('');
+}
+
+function getTrackYtUrl(n) {
+  const t = MUSIC_TRACKS.find(x => x.n === n);
+  return (customYtUrls[n] || (t ? t.yt : '') || '').trim();
+}
+
+function extractYouTubeId(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s.startsWith('http') ? s : `https://${s}`);
+    const host = u.hostname.replace(/^www\./, '').replace(/^m\./, '');
+    if (host === 'youtu.be') {
+      const id = u.pathname.split('/').filter(Boolean)[0];
+      return /^[a-zA-Z0-9_-]{11}$/.test(id || '') ? id : null;
+    }
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'music.youtube.com') {
+      const v = u.searchParams.get('v');
+      if (/^[a-zA-Z0-9_-]{11}$/.test(v || '')) return v;
+      const parts = u.pathname.split('/').filter(Boolean);
+      const idx = parts.findIndex(p => p === 'embed' || p === 'shorts' || p === 'live' || p === 'v');
+      if (idx !== -1 && /^[a-zA-Z0-9_-]{11}$/.test(parts[idx + 1] || '')) return parts[idx + 1];
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getPlayBtnLabel(n) {
+  if (localAudioUrls[n]) return '▶ Play 10s (File)';
+  if (IS_HTTP && ytApiStatus !== 'unavailable' && !ytErrorTracks[n] && extractYouTubeId(getTrackYtUrl(n))) {
+    return '▶ Play 10s';
+  }
+  return '▶ 10s Timer';
+}
+
+function saveStartSec(n, val) {
+  const sec = Math.max(0, parseFloat(val) || 0);
+  customStartSecs[n] = sec;
+  const inp = document.getElementById(`start-${n}`);
+  if (inp) inp.value = String(sec);
+  try { localStorage.setItem('g9_xmas_starts_2026', JSON.stringify(customStartSecs)); } catch (e) {}
+}
+
+function editYtUrl(n) {
+  const t = MUSIC_TRACKS.find(x => x.n === n);
+  const current = getTrackYtUrl(n);
+  const next = prompt(
+    `Paste an alternate YouTube URL or 11-character video ID for Track #${n} (${t ? t.title : ''}):\n(Leave blank to restore the default official link.)`,
+    current
+  );
+  if (next === null) return;
+  const trimmed = next.trim();
+  if (!trimmed) {
+    delete customYtUrls[n];
+  } else {
+    const id = extractYouTubeId(trimmed);
+    if (!id) {
+      alert('That does not look like a valid YouTube link or 11-character video ID.');
+      return;
+    }
+    customYtUrls[n] = `https://www.youtube.com/watch?v=${id}`;
+  }
+  delete ytErrorTracks[n];
+  try { localStorage.setItem('g9_xmas_yt_2026', JSON.stringify(customYtUrls)); } catch (e) {}
+  const link = document.getElementById(`ytlink-${n}`);
+  if (link) link.href = getTrackYtUrl(n);
+  refreshTrackUi(n);
+}
+
+function resetMusicOverrides() {
+  if (!confirm('Reset saved Start(s) timestamps and any swapped YouTube links?')) return;
+  customStartSecs = {};
+  customYtUrls = {};
+  ytErrorTracks = {};
+  try {
+    localStorage.removeItem('g9_xmas_starts_2026');
+    localStorage.removeItem('g9_xmas_yt_2026');
+  } catch (e) {}
+  MUSIC_TRACKS.forEach(t => {
+    const inp = document.getElementById(`start-${t.n}`);
+    if (inp) inp.value = '0';
+    const link = document.getElementById(`ytlink-${t.n}`);
+    if (link) link.href = getTrackYtUrl(t.n);
+    refreshTrackUi(t.n);
+  });
+}
+
+function refreshTrackUi(n) {
+  const btn = document.getElementById(`playbtn-${n}`);
+  if (btn && activeTrackN !== n) btn.textContent = getPlayBtnLabel(n);
+  const errEl = document.getElementById(`yterr-${n}`);
+  if (errEl) {
+    if (localAudioUrls[n]) {
+      errEl.className = 'track-err teacher-block';
+      errEl.textContent = '';
+    } else if (ytErrorTracks[n]) {
+      errEl.className = 'track-err is-error teacher-block';
+      errEl.textContent = ytErrorTracks[n];
+    } else {
+      errEl.className = 'track-err teacher-block';
+      errEl.textContent = '';
+    }
+  }
+}
+
+function buildMusic() {
+  const el = document.getElementById('music-grid');
+  el.innerHTML = MUSIC_TRACKS.map(t => {
+    const startVal = Number(customStartSecs[t.n] || 0);
+    const activeUrl = getTrackYtUrl(t.n);
+    return `
+    <div class="track-card" id="track-${t.n}">
+      <div class="track-top">
+        <span class="num-badge">${t.n}</span>
+        <div class="track-info">
+          <div class="track-mystery">Mystery Track #${t.n} — Song / Artist</div>
+          <div class="track-answer">${esc(t.title)} — ${esc(t.artist)}</div>
+        </div>
+        <button class="btn btn-sm btn-light" onclick="toggleOne('#track-${t.n}')">Reveal</button>
+      </div>
+      <div class="clip-bar"><div class="clip-fill" id="bar-${t.n}"></div></div>
+      <div class="track-controls">
+        <button class="btn btn-sm btn-dark" onclick="playClip(${t.n})" id="playbtn-${t.n}">${getPlayBtnLabel(t.n)}</button>
+        <button class="btn btn-sm btn-light" onclick="stopClip()" title="Stop playback">■</button>
+        <button class="btn btn-sm btn-light" onclick="playTimerOnly(${t.n})" title="Silent 10-second timer only">⏱</button>
+        <span class="teacher-only" style="align-items:center; gap:5px; flex-wrap:wrap; font-size:0.74rem; color:var(--muted);">
+          Start(s): <input class="start-sec" id="start-${t.n}" type="number" min="0" step="1" value="${startVal}" onchange="saveStartSec(${t.n}, this.value)" />
+          <label class="btn btn-sm btn-light" style="cursor:pointer;" title="Attach local MP3/M4A/WAV (browser memory only)">
+            📎 Audio
+            <input type="file" accept="audio/*" class="hidden-input" onchange="attachAudio(${t.n}, this)" />
+          </label>
+          <button type="button" class="yt-link-btn" onclick="editYtUrl(${t.n})" title="Swap YouTube URL if embedding is blocked">🔗 Swap YT</button>
+          <a class="yt-link" id="ytlink-${t.n}" href="${esc(activeUrl)}" target="_blank" rel="noopener noreferrer">↗ YouTube</a>
+        </span>
+        <span id="audstat-${t.n}" style="font-size:0.72rem; color:var(--evergreen); font-weight:700;"></span>
+      </div>
+      <div class="track-err teacher-block" id="yterr-${t.n}"></div>
+    </div>
+  `;
+  }).join('');
+
+  buildCarols();
+  updateYtStatusBar();
+}
+
+function buildCarols() {
+  const wrap = document.getElementById('carol-grid');
+  wrap.innerHTML = CAROLS.map((c, idx) => `
+    <button class="carol-chip" id="carol-${c.id}" onclick="playCarol('${c.id}')">
+      <span>▶</span>
+      <span>${showCarolNames ? esc(c.name) : `Carol #${idx+1}`}</span>
+    </button>
+  `).join('');
+}
+
+function toggleCarolNames() {
+  showCarolNames = !showCarolNames;
+  document.getElementById('carol-reveal-btn').textContent = showCarolNames ? 'Hide Carol Names' : 'Show Carol Names';
+  buildCarols();
+}
+
+function updateRoundStatus(type) {
+  const items = type === 'film' ? FILMS : SANTAS;
+  const states = imageStates[type] || {};
+  let repoCount = 0;
+  let localCount = 0;
+  let missingCount = 0;
+  items.forEach(item => {
+    const st = states[item.n];
+    if (st === 'repo') repoCount++;
+    else if (st === 'local') localCount++;
+    else if (st === 'missing') missingCount++;
+  });
+  const el = document.getElementById(`status-${type}`);
+  if (!el) return;
+  const parts = [`<strong>${repoCount}/${items.length}</strong> loaded from <code>${esc(IMAGE_DIR)}</code>`];
+  if (localCount > 0) parts.push(`<strong>${localCount}</strong> browser override`);
+  if (missingCount > 0) parts.push(`<strong>${missingCount}</strong> falling back to emoji clues`);
+  el.innerHTML = parts.join(' · ');
+}
+
+function onRepoImgLoad(img, type, n) {
+  const visual = img.closest('.poster-visual');
+  if (visual) visual.classList.add('has-photo');
+  const key = `${type}-${n}`;
+  const tag = document.getElementById(`imgtag-${key}`);
+  const isLocal = img.dataset.source === 'local';
+  imageStates[type][n] = isLocal ? 'local' : 'repo';
+  if (tag) {
+    if (isLocal) {
+      tag.className = 'img-path-tag loaded-local teacher-block';
+      tag.textContent = 'Browser override (local only)';
+    } else {
+      tag.className = 'img-path-tag loaded-repo teacher-block';
+      tag.textContent = `✓ ${img.getAttribute('src')}`;
+    }
+  }
+  updateRoundStatus(type);
+}
+
+function onRepoImgError(img, type, n) {
+  const key = `${type}-${n}`;
+  // If a temporary local override failed, drop it cleanly and try repo path next
+  if (img.dataset.source === 'local') {
+    img.dataset.source = 'repo';
+    img.dataset.extIdx = '0';
+    img.src = `${img.dataset.base}.${IMAGE_EXTS[0]}`;
+    return;
+  }
+  const nextIdx = (parseInt(img.dataset.extIdx || '0', 10) || 0) + 1;
+  if (nextIdx < IMAGE_EXTS.length) {
+    img.dataset.extIdx = String(nextIdx);
+    img.src = `${img.dataset.base}.${IMAGE_EXTS[nextIdx]}`;
+    return;
+  }
+  // All extensions missing -> hide broken img and leave emoji clue visible
+  const visual = img.closest('.poster-visual');
+  if (visual) visual.classList.remove('has-photo');
+  img.remove();
+  imageStates[type][n] = 'missing';
+  const tag = document.getElementById(`imgtag-${key}`);
+  if (tag) {
+    tag.className = 'img-path-tag teacher-block';
+    tag.textContent = `Add: ${img.dataset.base}.${IMAGE_EXTS[0]}`;
+  }
+  updateRoundStatus(type);
+}
+
+function openLightbox(type, n) {
+  const key = `${type}-${n}`;
+  const card = document.getElementById(`card-${key}`);
+  const visual = card?.querySelector('.poster-visual');
+  if (!visual || !visual.classList.contains('has-photo')) return;
+  const img = visual.querySelector('img');
+  if (!img) return;
+  const list = type === 'film' ? FILMS : SANTAS;
+  const item = list.find(x => x.n === n);
+  const label = type === 'film' ? `Film #${n}` : `Secret Santa #${n}`;
+  const showAns = teacherMode || card.classList.contains('revealed');
+  document.getElementById('lightbox-img').src = img.src;
+  document.getElementById('lightbox-cap').textContent = showAns && item ? `${label} — ${item.title || item.name}` : label;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+function buildPosterRound(type, items, containerId) {
+  const el = document.getElementById(containerId);
+  const isSanta = type === 'santa';
+  const revealedIds = new Set(Array.from(el.querySelectorAll('.poster-card.revealed')).map(c => c.id));
+  imageStates[type] = {};
+
+  el.innerHTML = items.map(item => {
+    const key = `${type}-${item.n}`;
+    const basePath = `${IMAGE_DIR}${item.file}`;
+    const overrideSrc = customImages[key];
+    const initialSrc = overrideSrc || `${basePath}.${IMAGE_EXTS[0]}`;
+    const sourceType = overrideSrc ? 'local' : 'repo';
+    return `
+      <div class="poster-card ${revealedIds.has(`card-${key}`) ? 'revealed' : ''}" id="card-${key}"
+           ondragover="handleDragOver(event, '${key}')"
+           ondragleave="handleDragLeave(event, '${key}')"
+           ondrop="handleDrop(event, '${key}')">
+        <div class="poster-visual ${isSanta ? 'santa-bg' : ''}" onclick="openLightbox('${type}', ${item.n})">
+          <span class="card-num">${item.n}</span>
+          <img src="${esc(initialSrc)}"
+               data-base="${esc(basePath)}"
+               data-source="${sourceType}"
+               data-ext-idx="0"
+               alt="${esc(isSanta ? 'Secret Santa' : 'Film')} ${item.n}"
+               loading="eager"
+               onload="onRepoImgLoad(this, '${type}', ${item.n})"
+               onerror="onRepoImgError(this, '${type}', ${item.n})" />
+          <span class="zoom-hint">⤢ Zoom</span>
+          <div class="emoji-cluster">${item.emoji}</div>
+          <div class="visual-tag">${esc(item.tag)}</div>
+        </div>
+        <div class="poster-body">
+          <div class="clue-text" id="clue-${key}" style="display:${hintsVisible[type] ? 'block' : 'none'}">${esc(item.hint)}</div>
+          <div class="hint-hidden" id="hintoff-${key}" style="display:${hintsVisible[type] ? 'none' : 'block'}">${isSanta ? 'Clue hidden' : 'Use visual clues'}</div>
+          <div class="answer-box">${esc(item.title || item.name)}</div>
+          <div class="img-path-tag teacher-block" id="imgtag-${key}">${esc(basePath)}.jpg</div>
+          <div class="poster-footer">
+            <button class="btn btn-sm btn-light" onclick="toggleOne('#card-${key}')">Reveal</button>
+            <span class="teacher-only" style="gap:4px;">
+              <label class="btn btn-sm btn-dark" style="cursor:pointer;" title="Temporary browser-only image">+ Photo
+                <input type="file" accept="image/*" class="hidden-input" onchange="handleFilePhoto('${key}', this)" />
+              </label>
+              ${overrideSrc ? `<button class="btn btn-sm btn-cran" onclick="removePhoto('${key}')" title="Clear browser override & revert to repo file">✕</button>` : ''}
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateRoundStatus(type);
+}
+
+function buildLanguages() {
+  document.getElementById('lang-grid').innerHTML = LANGUAGES.map(item => `
+    <div class="lang-card" id="lang-${item.n}" onclick="toggleOne('#lang-${item.n}')">
+      <div class="lang-left">
+        <span class="num-badge">${item.n}</span>
+        <span class="lang-phrase">${esc(item.phrase)}</span>
+      </div>
+      <span class="lang-answer" data-ans="${esc(item.lang)}">Click to reveal</span>
+    </div>
+  `).join('');
+  syncLangText();
+}
+
+function syncLangText() {
+  document.querySelectorAll('#lang-grid .lang-card').forEach(card => {
+    const ans = card.querySelector('.lang-answer');
+    const show = teacherMode || card.classList.contains('revealed');
+    ans.textContent = show ? ans.dataset.ans : 'Click to reveal';
+  });
+}
+
+function buildTrivia() {
+  document.getElementById('trivia-grid').innerHTML = TRIVIA.map(item => `
+    <div class="trivia-card" id="triv-${item.n}" onclick="toggleOne('#triv-${item.n}')">
+      <div class="trivia-q">
+        <span class="num-badge">${item.n}</span>
+        <span>${esc(item.q)}</span>
+      </div>
+      <div class="trivia-a">${esc(item.a)}</div>
+    </div>
+  `).join('');
+}
+
+function buildAnagrams() {
+  document.getElementById('anagram-grid').innerHTML = ANAGRAMS.map(item => `
+    <div class="anagram-card" id="ana-${item.n}" onclick="toggleOne('#ana-${item.n}')">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <span class="num-badge">${item.n}</span>
+        <div>
+          <div class="anagram-scramble">${esc(item.scramble)}</div>
+          <div class="anagram-meta">(${esc(item.words)})</div>
+        </div>
+      </div>
+      <span class="anagram-sol">${esc(item.sol)}</span>
+    </div>
+  `).join('');
+}
+
+function buildScores() {
+  const row = document.getElementById('teams-row');
+  row.innerHTML = teams.map((t, i) => `
+    <div class="team-box">
+      <input class="team-name" value="${esc(t.name)}" onchange="renameTeam(${i}, this.value)" aria-label="Team ${i+1} name" />
+      <span class="team-pts" id="pts-${i}">${formatScore(t.score)}</span>
+      <button class="pt-btn" onclick="addScore(${i}, 0.5)">+½</button>
+      <button class="pt-btn" onclick="addScore(${i}, 1)">+1</button>
+      <button class="pt-btn" onclick="addScore(${i}, -0.5)">−</button>
+    </div>
+  `).join('');
+  updatePodium();
+}
+
+function formatScore(s) {
+  return Number.isInteger(s) ? String(s) : s.toFixed(1).replace(/\.5$/, '½');
+}
+
+function updatePodium() {
+  const sorted = teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+  const topScore = sorted[0]?.score ?? 0;
+  const medals = ['🥇', '🥈', '🥉', '🎄'];
+  document.getElementById('podium-grid').innerHTML = sorted.map((t, idx) => `
+    <div class="podium-card ${t.score === topScore && topScore > 0 ? 'leader' : ''}">
+      <div class="podium-rank">${t.score === topScore && topScore > 0 ? '🥇' : medals[idx]}</div>
+      <div class="podium-name">${esc(t.name)}</div>
+      <div class="podium-score">${formatScore(t.score)}</div>
+      <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">out of 60 pts</div>
+    </div>
+  `).join('');
+}
+
+/* ================= INTERACTIONS ================= */
+function goSlide(n) {
+  if (n < 0 || n >= slides.length) return;
+  if (currentSlide !== n) {
+    stopAllClips();
+    stopCarol();
+  }
+  slides[currentSlide].classList.remove('active');
+  currentSlide = n;
+  slides[currentSlide].classList.add('active');
+  document.querySelectorAll('#nav-pills .pill').forEach((p, i) => p.classList.toggle('active', i === n));
+  document.getElementById('slide-counter').textContent = `${n+1} / ${slides.length}`;
+  if (n === slides.length - 1) updatePodium();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function nextSlide() { goSlide((currentSlide + 1) % slides.length); }
+function prevSlide() { goSlide((currentSlide - 1 + slides.length) % slides.length); }
+
+function toggleTeacherMode() {
+  teacherMode = !teacherMode;
+  document.body.classList.toggle('teacher-active', teacherMode);
+  if (!teacherMode) toggleYtPreview(false);
+  const btn = document.getElementById('teacher-toggle');
+  btn.classList.toggle('active-teacher', teacherMode);
+  btn.textContent = teacherMode ? '🎓 Teacher ON' : '🎓 Teacher Mode';
+  syncLangText();
+}
+
+function toggleOne(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  el.classList.toggle('revealed');
+  syncLangText();
+}
+
+function revealAll(selector) {
+  document.querySelectorAll(selector).forEach(el => el.classList.add('revealed'));
+  syncLangText();
+}
+
+function hideAll(selector) {
+  document.querySelectorAll(selector).forEach(el => el.classList.remove('revealed'));
+  syncLangText();
+}
+
+function toggleHints(type) {
+  hintsVisible[type] = !hintsVisible[type];
+  const items = type === 'film' ? FILMS : SANTAS;
+  items.forEach(item => {
+    const key = `${type}-${item.n}`;
+    const c = document.getElementById(`clue-${key}`);
+    const h = document.getElementById(`hintoff-${key}`);
+    if (c) c.style.display = hintsVisible[type] ? 'block' : 'none';
+    if (h) h.style.display = hintsVisible[type] ? 'none' : 'block';
+  });
+}
+
+function renameTeam(i, val) {
+  teams[i].name = val.trim() || `Team ${i+1}`;
+  saveTeams();
+  updatePodium();
+}
+
+function addScore(i, delta) {
+  teams[i].score = Math.max(0, Math.round((teams[i].score + delta) * 2) / 2);
+  document.getElementById(`pts-${i}`).textContent = formatScore(teams[i].score);
+  saveTeams();
+  updatePodium();
+}
+
+function resetScores() {
+  if (!confirm("Reset all 4 team scores to 0?")) return;
+  teams.forEach(t => t.score = 0);
+  saveTeams();
+  buildScores();
+}
+
+function saveTeams() {
+  try { localStorage.setItem('g9_xmas_teams_2026', JSON.stringify(teams)); } catch (e) {}
+}
+
+/* ================= OPTIONAL BROWSER OVERRIDE (DRAG & DROP) ================= */
+function saveImageBlob(key, file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 640;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+      customImages[key] = dataUrl;
+      try { localStorage.setItem('g9_xmas_imgs_2026', JSON.stringify(customImages)); } catch (e) {}
+      refreshPosterRound(key.startsWith('film-') ? 'film' : 'santa');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleFilePhoto(key, input) {
+  if (input.files && input.files[0]) saveImageBlob(key, input.files[0]);
+}
+function handleDragOver(e, key) {
+  e.preventDefault();
+  document.getElementById(`card-${key}`)?.classList.add('dragover');
+}
+function handleDragLeave(e, key) {
+  document.getElementById(`card-${key}`)?.classList.remove('dragover');
+}
+function handleDrop(e, key) {
+  e.preventDefault();
+  document.getElementById(`card-${key}`)?.classList.remove('dragover');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) saveImageBlob(key, file);
+}
+function removePhoto(key) {
+  delete customImages[key];
+  try { localStorage.setItem('g9_xmas_imgs_2026', JSON.stringify(customImages)); } catch (e) {}
+  refreshPosterRound(key.startsWith('film-') ? 'film' : 'santa');
+}
+function refreshPosterRound(type) {
+  if (type === 'film') buildPosterRound('film', FILMS, 'film-grid');
+  else buildPosterRound('santa', SANTAS, 'santa-grid');
+}
+function refreshPosterRounds() {
+  refreshPosterRound('film');
+  refreshPosterRound('santa');
+}
+
+/* ================= HIDDEN YOUTUBE PLAYER + 10-SECOND CLIP CONTROLLER ================= */
+function updateYtStatusBar() {
+  const txt = document.getElementById('yt-status-text');
+  const prevBtn = document.getElementById('yt-preview-btn');
+  if (prevBtn) {
+    prevBtn.textContent = ytPreviewOpen ? '🙈 Hide Mini Player' : '👁 Show Mini Player';
+    prevBtn.style.display = IS_HTTP ? 'inline-flex' : 'none';
+  }
+  if (!txt) return;
+  if (ytApiStatus === 'local-file') {
+    txt.innerHTML = '⚠️ <strong>Opened via <code>file://</code>:</strong> YouTube blocks embedded playback locally (Error 153). Upload to GitHub Pages (<code>https://</code>) for hidden clips, or attach local MP3/M4A files.';
+  } else if (ytApiStatus === 'ready') {
+    const blockedCount = Object.keys(ytErrorTracks).length;
+    txt.innerHTML = blockedCount > 0
+      ? `✓ Hidden YouTube player ready · <strong>${blockedCount}</strong> track(s) blocked — swap YT link or attach MP3.`
+      : '✓ <strong>Hidden YouTube player ready</strong> — press Play on any track for an automatic 10-second clip. (Watch for pre-roll ads on school Wi-Fi.)';
+  } else if (ytApiStatus === 'unavailable') {
+    txt.innerHTML = '⚠️ <strong>YouTube API unreachable</strong> (offline or school firewall). Attach local MP3/M4A files or use <strong>⏱</strong> with separate tabs.';
+  } else {
+    txt.innerHTML = '⏳ Loading YouTube Player API…';
+  }
+  MUSIC_TRACKS.forEach(t => refreshTrackUi(t.n));
+}
+
+function toggleYtPreview(forceState) {
+  if (!teacherMode && forceState !== false) return;
+  ytPreviewOpen = typeof forceState === 'boolean' ? forceState : !ytPreviewOpen;
+  document.body.classList.toggle('yt-preview-open', ytPreviewOpen && teacherMode);
+  const dock = document.getElementById('yt-dock');
+  if (dock) dock.setAttribute('aria-hidden', String(!(ytPreviewOpen && teacherMode)));
+  updateYtStatusBar();
+}
+
+function loadYouTubeApi() {
+  if (!IS_HTTP) {
+    ytApiStatus = 'local-file';
+    updateYtStatusBar();
+    return;
+  }
+  ytApiWatchdogId = setTimeout(() => {
+    if (!ytReady) {
+      ytApiStatus = 'unavailable';
+      updateYtStatusBar();
+      if (pendingYtTrack !== null) {
+        const n = pendingYtTrack;
+        pendingYtTrack = null;
+        startTimerFallback(n, 'Timer only (YT unavailable)');
+      }
+    }
+  }, 7000);
+  if (window.YT && window.YT.Player) {
+    initYtPlayer();
+    return;
+  }
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.async = true;
+  tag.onerror = () => {
+    clearTimeout(ytApiWatchdogId);
+    ytApiStatus = 'unavailable';
+    updateYtStatusBar();
+    if (pendingYtTrack !== null) {
+      const pn = pendingYtTrack;
+      pendingYtTrack = null;
+      startTimerFallback(pn, 'Timer only (YT blocked)');
+    }
+  };
+  document.head.appendChild(tag);
+}
+
+window.onYouTubeIframeAPIReady = function() {
+  initYtPlayer();
+};
+
+function initYtPlayer() {
+  if (ytPlayer) return;
+  const playerVars = {
+    autoplay: 0,
+    controls: 1,
+    rel: 0,
+    playsinline: 1,
+    modestbranding: 1,
+    enablejsapi: 1,
+    iv_load_policy: 3
+  };
+  if (IS_HTTP && location.origin && location.origin !== 'null') {
+    playerVars.origin = location.origin;
+  }
+  try {
+    ytPlayer = new YT.Player('yt-player', {
+      width: '320',
+      height: '200',
+      playerVars,
+      events: {
+        onReady: () => {
+          clearTimeout(ytApiWatchdogId);
+          ytReady = true;
+          ytApiStatus = 'ready';
+          updateYtStatusBar();
+          if (pendingYtTrack !== null) {
+            const n = pendingYtTrack;
+            pendingYtTrack = null;
+            startYoutubeClip(n);
+          }
+        },
+        onStateChange: handleYtStateChange,
+        onError: handleYtError
+      }
+    });
+  } catch (e) {
+    ytApiStatus = 'unavailable';
+    updateYtStatusBar();
+  }
+}
+
+function handleYtStateChange(e) {
+  if (activeMode !== 'youtube' || activeTrackN === null) return;
+  const n = activeTrackN;
+  const card = document.getElementById(`track-${n}`);
+  const btn = document.getElementById(`playbtn-${n}`);
+  const st = document.getElementById(`audstat-${n}`);
+  const YT_STATE = window.YT?.PlayerState || { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
+
+  if (e.data === YT_STATE.PLAYING) {
+    clearTimeout(clipLoadTimeoutId);
+    clipLoadTimeoutId = null;
+    ytPlaying = true;
+    clipLastTickMs = Date.now();
+    card?.classList.remove('loading');
+    card?.classList.add('playing');
+    if (btn) btn.textContent = '▶ Playing…';
+    if (st && st.dataset.temp === '1') { st.textContent = ''; delete st.dataset.temp; }
+    startClipTicker();
+  } else if (e.data === YT_STATE.BUFFERING) {
+    ytPlaying = false;
+    clipLastTickMs = null;
+  } else if (e.data === YT_STATE.PAUSED) {
+    ytPlaying = false;
+    clipLastTickMs = null;
+  } else if (e.data === YT_STATE.ENDED) {
+    stopAllClips();
+    playChime();
+  }
+}
+
+function handleYtError(e) {
+  const code = e?.data;
+  const n = activeTrackN;
+  if (n === null) return;
+  let msg = `YouTube error (${code}) — swap YT link or attach local audio.`;
+  if (code === 101 || code === 150) {
+    msg = `Embed blocked by owner (Error ${code}) — click 🔗 Swap YT for a lyric/audio upload or attach MP3/M4A.`;
+  } else if (code === 153) {
+    msg = 'Origin/referrer rejected (Error 153) — host on GitHub Pages (https://) instead of file://.';
+  } else if (code === 100) {
+    msg = 'Video unavailable or removed (Error 100) — click 🔗 Swap YT to replace.';
+  } else if (code === 2) {
+    msg = 'Invalid YouTube link/ID (Error 2) — click 🔗 Swap YT to fix.';
+  } else if (code === 5) {
+    msg = 'HTML5 player error (Error 5) — try Chrome or attach MP3/M4A.';
+  }
+  ytErrorTracks[n] = msg;
+  stopAllClips();
+  const st = document.getElementById(`audstat-${n}`);
+  if (st) { st.textContent = 'Clip unavailable — use ⏱'; st.dataset.temp = '1'; }
+  updateYtStatusBar();
+}
+
+function attachAudio(n, input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  if (localAudioUrls[n]) URL.revokeObjectURL(localAudioUrls[n]);
+  if (activeTrackN === n) stopAllClips(false);
+  localAudioUrls[n] = URL.createObjectURL(file);
+  const st = document.getElementById(`audstat-${n}`);
+  if (st) { st.textContent = '✓ Local audio ready'; delete st.dataset.temp; }
+  refreshTrackUi(n);
+}
+
+function stopAllClips(skipYtPause = false) {
+  const prevTrack = activeTrackN;
+  const prevMode = activeMode;
+  activeTrackN = null;
+  activeMode = null;
+  pendingYtTrack = null;
+  ytPlaying = false;
+  localPlaying = false;
+  clipElapsedMs = 0;
+  clipLastTickMs = null;
+
+  clearInterval(clipTickerId);
+  clipTickerId = null;
+  clearTimeout(clipLoadTimeoutId);
+  clipLoadTimeoutId = null;
+  Object.keys(clipTimers).forEach(k => { clearInterval(clipTimers[k]); delete clipTimers[k]; });
+
+  if (activeAudio) {
+    try { activeAudio.pause(); activeAudio.volume = 1; } catch (e) {}
+    activeAudio = null;
+  }
+  if (!skipYtPause && prevMode === 'youtube' && ytPlayer && ytReady) {
+    try { ytPlayer.pauseVideo(); ytPlayer.setVolume(100); } catch (e) {}
+  }
+
+  document.querySelectorAll('.track-card').forEach(c => {
+    c.classList.remove('playing', 'loading');
+  });
+  document.querySelectorAll('.clip-fill').forEach(b => b.style.width = '0%');
+  if (prevTrack !== null) {
+    const btn = document.getElementById(`playbtn-${prevTrack}`);
+    if (btn) btn.textContent = getPlayBtnLabel(prevTrack);
+    const st = document.getElementById(`audstat-${prevTrack}`);
+    if (st && st.dataset.temp === '1') { st.textContent = ''; delete st.dataset.temp; }
+  }
+}
+
+function stopClip() { stopAllClips(false); }
+
+function startClipTicker() {
+  if (clipTickerId) return;
+  clipTickerId = setInterval(() => {
+    if (activeTrackN === null) { stopAllClips(); return; }
+    const shouldCount =
+      activeMode === 'timer' ||
+      (activeMode === 'local' && localPlaying) ||
+      (activeMode === 'youtube' && ytPlaying);
+    if (!shouldCount) return;
+
+    const now = Date.now();
+    if (clipLastTickMs === null) clipLastTickMs = now;
+    clipElapsedMs += Math.min(250, now - clipLastTickMs);
+    clipLastTickMs = now;
+
+    const bar = document.getElementById(`bar-${activeTrackN}`);
+    const pct = Math.min(100, (clipElapsedMs / CLIP_DURATION_MS) * 100);
+    if (bar) bar.style.width = `${pct}%`;
+
+    const remaining = CLIP_DURATION_MS - clipElapsedMs;
+    if (remaining <= CLIP_FADE_MS) {
+      const ratio = Math.max(0, remaining / CLIP_FADE_MS);
+      if (activeMode === 'local' && activeAudio) {
+        try { activeAudio.volume = ratio; } catch (e) {}
+      } else if (activeMode === 'youtube' && ytPlayer && ytReady) {
+        try { ytPlayer.setVolume(Math.round(ratio * 100)); } catch (e) {}
+      }
+    }
+
+    if (clipElapsedMs >= CLIP_DURATION_MS) {
+      stopAllClips();
+      playChime();
+    }
+  }, 50);
+}
+
+function startTimerFallback(n, noteText) {
+  stopAllClips(false);
+  activeTrackN = n;
+  activeMode = 'timer';
+  clipElapsedMs = 0;
+  clipLastTickMs = Date.now();
+  const card = document.getElementById(`track-${n}`);
+  const btn = document.getElementById(`playbtn-${n}`);
+  const st = document.getElementById(`audstat-${n}`);
+  card?.classList.add('playing');
+  if (btn) btn.textContent = '⏱ Timing…';
+  if (st && noteText) { st.textContent = noteText; st.dataset.temp = '1'; }
+  startClipTicker();
+}
+
+function playTimerOnly(n) {
+  stopCarol();
+  startTimerFallback(n, 'Silent 10s timer');
+}
+
+function startYoutubeClip(n) {
+  const videoId = extractYouTubeId(getTrackYtUrl(n));
+  if (!videoId || !ytPlayer || !ytReady) {
+    startTimerFallback(n, 'Timer only');
+    return;
+  }
+  const startVal = Math.max(0, parseFloat(document.getElementById(`start-${n}`)?.value || customStartSecs[n] || '0') || 0);
+  const label = document.getElementById('yt-dock-label');
+  if (label) label.textContent = `Track #${n} — Hidden YouTube Deck`;
+
+  activeTrackN = n;
+  activeMode = 'youtube';
+  ytPlaying = false;
+  clipElapsedMs = 0;
+  clipLastTickMs = null;
+
+  const card = document.getElementById(`track-${n}`);
+  const btn = document.getElementById(`playbtn-${n}`);
+  const st = document.getElementById(`audstat-${n}`);
+  card?.classList.add('loading');
+  if (btn) btn.textContent = '⏳ Loading…';
+  if (st) { st.textContent = 'Loading clip…'; st.dataset.temp = '1'; }
+
+  try {
+    ytPlayer.setVolume(100);
+    ytPlayer.unMute();
+    ytPlayer.loadVideoById({ videoId, startSeconds: startVal });
+  } catch (e) {
+    ytErrorTracks[n] = 'Could not trigger YouTube player — try again or attach MP3/M4A.';
+    stopAllClips();
+    updateYtStatusBar();
+    return;
+  }
+
+  clearTimeout(clipLoadTimeoutId);
+  clipLoadTimeoutId = setTimeout(() => {
+    if (activeTrackN === n && activeMode === 'youtube' && !ytPlaying) {
+      const s = document.getElementById(`audstat-${n}`);
+      if (s) {
+        s.textContent = 'Still loading — check T (Teacher Mode) for ads or tap ⏱';
+        s.dataset.temp = '1';
+      }
+    }
+  }, 8000);
+}
+
+function playClip(n) {
+  stopCarol();
+
+  // 1. Local MP3/M4A/WAV attached in this browser session always wins
+  if (localAudioUrls[n]) {
+    stopAllClips(false);
+    activeTrackN = n;
+    activeMode = 'local';
+    localPlaying = false;
+    clipElapsedMs = 0;
+    clipLastTickMs = null;
+
+    const card = document.getElementById(`track-${n}`);
+    const btn = document.getElementById(`playbtn-${n}`);
+    card?.classList.add('playing');
+    if (btn) btn.textContent = '▶ Playing…';
+
+    const startVal = Math.max(0, parseFloat(document.getElementById(`start-${n}`)?.value || customStartSecs[n] || '0') || 0);
+    const audio = new Audio(localAudioUrls[n]);
+    audio.volume = 1;
+    activeAudio = audio;
+    const seekAndPlay = () => {
+      if (activeAudio !== audio) return;
+      try { if (startVal > 0 && Number.isFinite(startVal)) audio.currentTime = startVal; } catch (e) {}
+      audio.play().then(() => {
+        if (activeAudio !== audio) return;
+        localPlaying = true;
+        clipLastTickMs = Date.now();
+        startClipTicker();
+      }).catch(() => {
+        if (activeAudio !== audio) return;
+        startTimerFallback(n, 'Browser blocked audio');
+      });
+    };
+    if (audio.readyState >= 1) seekAndPlay();
+    else {
+      audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+      audio.addEventListener('error', () => {
+        if (activeAudio !== audio) return;
+        startTimerFallback(n, 'Could not read audio file');
+      }, { once: true });
+      audio.load();
+    }
+    return;
+  }
+
+  // 2. Hidden YouTube IFrame Player API when hosted on http(s):// and track isn't flagged blocked
+  const videoId = extractYouTubeId(getTrackYtUrl(n));
+  if (IS_HTTP && videoId && !ytErrorTracks[n] && ytApiStatus !== 'unavailable') {
+    stopAllClips(true); // skip redundant pauseVideo right before loadVideoById
+    if (ytReady && ytPlayer) {
+      startYoutubeClip(n);
+    } else {
+      activeTrackN = n;
+      activeMode = 'youtube';
+      pendingYtTrack = n;
+      const card = document.getElementById(`track-${n}`);
+      const btn = document.getElementById(`playbtn-${n}`);
+      const st = document.getElementById(`audstat-${n}`);
+      card?.classList.add('loading');
+      if (btn) btn.textContent = '⏳ Starting YT…';
+      if (st) { st.textContent = 'Connecting to YouTube…'; st.dataset.temp = '1'; }
+    }
+    return;
+  }
+
+  // 3. Fallback: silent 10-second timer
+  const note = !IS_HTTP
+    ? 'Host on GitHub Pages for YT audio'
+    : (ytErrorTracks[n] ? 'Clip unavailable — see Teacher Mode' : 'Silent 10s timer');
+  startTimerFallback(n, note);
+}
+
+/* ================= WEB AUDIO CHIME & PUBLIC DOMAIN CAROLS ================= */
+function getCtx() {
+  if (!carolCtx) carolCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (carolCtx.state === 'suspended') carolCtx.resume();
+  return carolCtx;
+}
+
+function playChime() {
+  try {
+    const ctx = getCtx();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.08 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.55);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.6);
+    });
+  } catch (e) {}
+}
+
+function stopCarol() {
+  carolStopFlag = true;
+  document.querySelectorAll('.carol-chip').forEach(c => c.classList.remove('playing'));
+}
+
+async function playCarol(id) {
+  stopAllClips();
+  stopCarol();
+  const carol = CAROLS.find(c => c.id === id);
+  if (!carol) return;
+  carolStopFlag = false;
+  await new Promise(r => setTimeout(r, 40));
+  document.getElementById(`carol-${id}`)?.classList.add('playing');
+
+  try {
+    const ctx = getCtx();
+    let t = ctx.currentTime + 0.05;
+    for (const [note, dur] of carol.notes) {
+      if (carolStopFlag) break;
+      const freq = NOTE_FREQ[note];
+      if (freq) {
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        over.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        over.frequency.setValueAtTime(freq * 2, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.18, t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + dur * 0.96);
+        osc.connect(gain); over.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); over.start(t);
+        osc.stop(t + dur); over.stop(t + dur);
+      }
+      t += dur;
+    }
+    const totalMs = Math.max(0, (t - ctx.currentTime) * 1000);
+    setTimeout(() => {
+      if (!carolStopFlag) document.getElementById(`carol-${id}`)?.classList.remove('playing');
+    }, totalMs);
+  } catch (e) {}
+}
+
+/* ================= GLOBAL TIMER ================= */
+function renderGlobalTimer() {
+  const m = String(Math.floor(globalRemaining / 60)).padStart(2, '0');
+  const s = String(globalRemaining % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+  document.getElementById('global-timer').classList.toggle('urgent', globalRemaining > 0 && globalRemaining <= 5);
+}
+function stopGlobalTimer() {
+  clearInterval(globalTimerId); globalTimerId = null;
+  document.getElementById('global-timer').classList.remove('urgent');
+}
+function startGlobalTimer(sec) {
+  stopGlobalTimer();
+  globalRemaining = sec;
+  renderGlobalTimer();
+  globalTimerId = setInterval(() => {
+    globalRemaining--;
+    if (globalRemaining <= 0) {
+      globalRemaining = 0;
+      renderGlobalTimer();
+      stopGlobalTimer();
+      playChime();
+    } else {
+      renderGlobalTimer();
+    }
+  }, 1000);
+}
+
+/* ================= EFFECTS & FULLSCREEN ================= */
+function toggleSnow() { document.body.classList.toggle('no-snow'); }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+function celebrate() {
+  playChime();
+  setTimeout(playChime, 260);
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  const colors = ['#c99a3b', '#a62426', '#ffffff', '#efe1be'];
+  let bursts = Array.from({ length: 90 }, () => ({
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    vx: (Math.random() - 0.5) * 14,
+    vy: (Math.random() - 0.85) * 14,
+    c: colors[Math.floor(Math.random() * colors.length)],
+    r: 3 + Math.random() * 4,
+    life: 90
+  }));
+  function tick() {
+    bursts = bursts.filter(b => b.life > 0);
+    bursts.forEach(b => {
+      b.x += b.vx; b.y += b.vy; b.vy += 0.25; b.life--;
+      ctx.fillStyle = b.c;
+      ctx.fillRect(b.x, b.y, b.r, b.r * 1.4);
+    });
+    if (bursts.length) requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+/* Subtle falling snow */
+(function initSnow() {
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 65; i++) {
+    flakes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1 + Math.random() * 2.6,
+      s: 0.4 + Math.random() * 1.1,
+      d: (Math.random() - 0.5) * 0.5
+    });
+  }
+  function draw() {
+    if (!document.body.classList.contains('no-snow')) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.s;
+        f.x += f.d;
+        if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeLightbox(); return; }
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nextSlide();
+  else if (e.key === 'ArrowLeft') prevSlide();
+  else if (e.key.toLowerCase() === 't') toggleTeacherMode();
+  else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+});
+
+/* ================= INIT ================= */
+buildNav();
+buildMusic();
+refreshPosterRounds();
+buildLanguages();
+buildTrivia();
+buildAnagrams();
+buildScores();
+renderGlobalTimer();
+loadYouTubeApi();
+</script>
+</body>
+</html>
