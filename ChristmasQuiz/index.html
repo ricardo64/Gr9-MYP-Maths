@@ -822,6 +822,79 @@
     text-align: center;
   }
 
+  /* Round 2 (Film) 3-state step-by-step reveal (numbers only -> film still/clue -> title) */
+  .film-cover-prompt {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: var(--gold-soft);
+    text-align: center;
+    padding: 8px;
+    position: relative;
+    z-index: 3;
+    user-select: none;
+  }
+  .film-cover-prompt .film-cover-icon {
+    font-size: 1.9rem;
+    opacity: 0.72;
+    line-height: 1;
+  }
+  .film-cover-prompt span {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .film-step-placeholder {
+    display: none;
+    background: var(--cream);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    text-align: center;
+    font-style: italic;
+    cursor: pointer;
+    user-select: none;
+  }
+  .film-step-placeholder:hover {
+    background: #eae0cc;
+    color: var(--evergreen);
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual {
+    background: linear-gradient(160deg, #164433 0%, #0d2a1f 100%);
+    cursor: pointer;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual img {
+    opacity: 0;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual .emoji-cluster,
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual .visual-tag {
+    visibility: hidden;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual:hover .zoom-hint {
+    display: none;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual .film-cover-prompt {
+    display: flex;
+    position: absolute;
+    inset: 0;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .poster-visual .card-num {
+    transition: transform 0.14s ease;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed):hover .poster-visual .card-num {
+    transform: scale(1.08);
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .clue-text,
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .hint-hidden {
+    display: none !important;
+  }
+  body:not(.teacher-active) .poster-card.film-card:not(.prompt-shown):not(.revealed) .film-step-placeholder {
+    display: block;
+  }
+
   /* 3-state step-by-step reveal (numbers only -> prompt -> answer) */
   .step-placeholder {
     font-size: 0.86rem;
@@ -1238,10 +1311,11 @@
       <div>
         <div class="eyebrow">Round 2 · 10 Points · Full Film Title Required</div>
         <h2>🎬 Name the Film</h2>
-        <p class="slide-desc">Click any loaded photo to zoom in full screen for the classroom. If an image file isn't in your <code>images/</code> folder yet, the emoji poster clue appears automatically.</p>
+        <p class="slide-desc">Click each number card to show the film still (or emoji clue), click the photo to zoom full screen, then click Reveal for the title.</p>
       </div>
       <div class="head-actions">
-        <button class="btn btn-dark" onclick="toggleHints('film')">Toggle Text Hints</button>
+        <button class="btn btn-dark" onclick="showAllPrompts('#film-grid .poster-card')">Show All Films</button>
+        <button class="btn btn-light" onclick="toggleHints('film')">Toggle Text Hints</button>
         <button class="btn btn-cran" onclick="revealAll('#film-grid .poster-card')">Reveal All</button>
         <button class="btn btn-light" onclick="hideAll('#film-grid .poster-card')">Hide All</button>
       </div>
@@ -1849,7 +1923,13 @@ function openLightbox(type, n) {
   const key = `${type}-${n}`;
   const card = document.getElementById(`card-${key}`);
   const visual = card?.querySelector('.poster-visual');
-  if (!visual || !visual.classList.contains('has-photo')) return;
+  if (!card || !visual) return;
+  if (type === 'film' && !teacherMode && !card.classList.contains('prompt-shown') && !card.classList.contains('revealed')) {
+    card.classList.add('prompt-shown');
+    syncFilmButtons();
+    return;
+  }
+  if (!visual.classList.contains('has-photo')) return;
   const img = visual.querySelector('img:not(.santa-hat-overlay)');
   if (!img) return;
   const list = type === 'film' ? FILMS : SANTAS;
@@ -1880,6 +1960,7 @@ function buildPosterRound(type, items, containerId) {
   const el = document.getElementById(containerId);
   const isSanta = type === 'santa';
   const revealedIds = new Set(Array.from(el.querySelectorAll('.poster-card.revealed')).map(c => c.id));
+  const shownIds = new Set(Array.from(el.querySelectorAll('.poster-card.prompt-shown')).map(c => c.id));
   imageStates[type] = {};
 
   el.innerHTML = items.map(item => {
@@ -1888,8 +1969,14 @@ function buildPosterRound(type, items, containerId) {
     const overrideSrc = customImages[key];
     const initialSrc = overrideSrc || `${basePath}.${IMAGE_EXTS[0]}`;
     const sourceType = overrideSrc ? 'local' : 'repo';
+    const cardClasses = [
+      'poster-card',
+      !isSanta ? 'film-card' : '',
+      shownIds.has(`card-${key}`) ? 'prompt-shown' : '',
+      revealedIds.has(`card-${key}`) ? 'revealed' : ''
+    ].filter(Boolean).join(' ');
     return `
-      <div class="poster-card ${revealedIds.has(`card-${key}`) ? 'revealed' : ''}" id="card-${key}"
+      <div class="${cardClasses}" id="card-${key}"
            ondragover="handleDragOver(event, '${key}')"
            ondragleave="handleDragLeave(event, '${key}')"
            ondrop="handleDrop(event, '${key}')">
@@ -1907,11 +1994,13 @@ function buildPosterRound(type, items, containerId) {
             const hp = getHatPos(item.n);
             return `<img class="santa-hat-overlay" id="hat-santa-${item.n}" src="${esc(SANTA_HAT_SRC)}" alt="" aria-hidden="true" style="left:${hp.x}%; top:${hp.y}%; width:${hp.w}%;" onerror="this.classList.add('hat-missing')" />`;
           })() : ''}
+          ${!isSanta ? `<div class="film-cover-prompt"><span class="film-cover-icon">🎬</span><span>Click to show film</span></div>` : ''}
           <span class="zoom-hint">⤢ Zoom</span>
           <div class="emoji-cluster">${item.emoji}</div>
           <div class="visual-tag">${esc(item.tag)}</div>
         </div>
         <div class="poster-body">
+          ${!isSanta ? `<div class="film-step-placeholder" onclick="cycleStep('#card-${key}')">Click to show film</div>` : ''}
           <div class="clue-text" id="clue-${key}" style="display:${hintsVisible[type] ? 'block' : 'none'}">${esc(item.hint)}</div>
           <div class="hint-hidden" id="hintoff-${key}" style="display:${hintsVisible[type] ? 'none' : 'block'}">${isSanta ? 'Clue hidden' : 'Use visual clues'}</div>
           <div class="answer-box">${esc(item.title || item.name)}</div>
@@ -1926,7 +2015,9 @@ function buildPosterRound(type, items, containerId) {
             <button type="button" class="hat-btn" onclick="resetHat(${item.n},event)" title="Reset default position">↺</button>
           </div>` : ''}
           <div class="poster-footer">
-            <button class="btn btn-sm btn-light" onclick="toggleOne('#card-${key}')">Reveal</button>
+            ${!isSanta
+              ? `<button class="btn btn-sm btn-dark" id="filmbtn-${item.n}" onclick="cycleStep('#card-${key}')">Show Film</button>`
+              : `<button class="btn btn-sm btn-light" onclick="toggleOne('#card-${key}')">Reveal</button>`}
             <span class="teacher-only" style="gap:4px;">
               <label class="btn btn-sm btn-dark" style="cursor:pointer;" title="Temporary browser-only image">+ Photo
                 <input type="file" accept="image/*" class="hidden-input" onchange="handleFilePhoto('${key}', this)" />
@@ -1940,6 +2031,24 @@ function buildPosterRound(type, items, containerId) {
   }).join('');
 
   updateRoundStatus(type);
+  if (!isSanta) syncFilmButtons();
+}
+
+function syncFilmButtons() {
+  document.querySelectorAll('#film-grid .poster-card').forEach(card => {
+    const btn = card.querySelector('.poster-footer button');
+    if (!btn) return;
+    if (card.classList.contains('revealed')) {
+      btn.textContent = 'Hide';
+      btn.className = 'btn btn-sm btn-light';
+    } else if (card.classList.contains('prompt-shown')) {
+      btn.textContent = 'Reveal';
+      btn.className = 'btn btn-sm btn-light';
+    } else {
+      btn.textContent = 'Show Film';
+      btn.className = 'btn btn-sm btn-dark';
+    }
+  });
 }
 
 function buildLanguages() {
@@ -2071,11 +2180,13 @@ function cycleStep(selector) {
     el.classList.remove('prompt-shown', 'revealed');
   }
   syncLangText();
+  syncFilmButtons();
 }
 
 function showAllPrompts(selector) {
   document.querySelectorAll(selector).forEach(el => el.classList.add('prompt-shown'));
   syncLangText();
+  syncFilmButtons();
 }
 
 function revealAll(selector) {
@@ -2083,6 +2194,7 @@ function revealAll(selector) {
     el.classList.add('prompt-shown', 'revealed');
   });
   syncLangText();
+  syncFilmButtons();
 }
 
 function hideAll(selector) {
@@ -2090,6 +2202,7 @@ function hideAll(selector) {
     el.classList.remove('prompt-shown', 'revealed');
   });
   syncLangText();
+  syncFilmButtons();
 }
 
 function toggleHints(type) {
