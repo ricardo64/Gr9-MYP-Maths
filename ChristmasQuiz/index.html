@@ -377,6 +377,11 @@
     color: var(--cranberry-dark);
     border-color: #ecc4c5;
   }
+  .track-err.is-ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border-color: #b7dec9;
+  }
   .yt-dock {
     position: fixed;
     right: 18px;
@@ -1307,6 +1312,7 @@
     <div class="repo-status-bar" id="yt-status-bar">
       <span id="yt-status-text">Initializing hidden YouTube player...</span>
       <span style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-sm btn-gold" id="yt-warmup-btn" onclick="toggleWarmup()" title="Silently cue Tracks 1–10 in sequence to warm up metadata and flag unavailable/invalid embeds">🔥 Warm Up Tracks</button>
         <button type="button" class="btn btn-sm btn-dark" id="yt-preview-btn" onclick="toggleYtPreview()">👁 Show Mini Player</button>
         <button type="button" class="btn btn-sm btn-light" onclick="resetMusicOverrides()" title="Reset saved start times & custom YouTube links">Reset Setup</button>
       </span>
@@ -1394,7 +1400,7 @@
         <p class="slide-desc">Faces start disguised with the Santa hat, hollow-rim glasses &amp; beard overlay. Toggle each card's clue individually, click Reveal to unmask, or click any portrait to zoom.</p>
       </div>
       <div class="head-actions">
-        <button class="btn btn-dark" id="santa-all-clues-btn" onclick="toggleHints('santa')" aria-pressed="true">Hide All Clues</button>
+        <button class="btn btn-dark" id="santa-all-clues-btn" onclick="toggleHints('santa')" aria-pressed="false">Show All Clues</button>
         <button class="btn btn-cran" onclick="revealAll('#santa-grid .poster-card')">Reveal All</button>
         <button class="btn btn-light" onclick="hideAll('#santa-grid .poster-card')">Hide All</button>
       </div>
@@ -1576,8 +1582,8 @@ const ANAGRAMS = [
 const slides = Array.from(document.querySelectorAll('.slide'));
 let currentSlide = 0;
 let teacherMode = false;
-let hintsVisible = { film: false, santa: true };
-let santaClueVisible = Object.fromEntries(SANTAS.map(s => [s.n, true]));
+let hintsVisible = { film: false, santa: false };
+let santaClueVisible = Object.fromEntries(SANTAS.map(s => [s.n, false]));
 let teams = [
   { name: "Team 1", score: 0 },
   { name: "Team 2", score: 0 },
@@ -1621,6 +1627,17 @@ let ytPreviewOpen = false;
 let ytErrorTracks = {};
 let pendingYtTrack = null;
 let ytApiWatchdogId = null;
+let ytCuedTrackN = null;
+let ytCuedVideoId = null;
+let ytCuedStartSec = null;
+let ytCuedReady = false;
+let autoCueTimeoutId = null;
+let ytWarmupTracks = {};
+let ytWarmupActive = false;
+let ytWarmupQueue = [];
+let ytWarmupCurrentN = null;
+let ytWarmupTimerId = null;
+let ytWarmupSummary = '';
 let globalTimerId = null;
 let globalRemaining = 30;
 let carolCtx = null;
@@ -1692,12 +1709,26 @@ function getPlayBtnLabel(n) {
   return '▶ 10s Timer';
 }
 
+function getTrackStartSec(n) {
+  const inp = document.getElementById(`start-${n}`);
+  const raw = (inp && inp.value !== '') ? inp.value : (customStartSecs[n] ?? '0');
+  return Math.max(0, parseFloat(raw) || 0);
+}
+
 function saveStartSec(n, val) {
   const sec = Math.max(0, parseFloat(val) || 0);
   customStartSecs[n] = sec;
   const inp = document.getElementById(`start-${n}`);
   if (inp) inp.value = String(sec);
   try { localStorage.setItem('g9_xmas_starts_2026', JSON.stringify(customStartSecs)); } catch (e) {}
+  delete ytWarmupTracks[n];
+  if (ytCuedTrackN === n && ytCuedStartSec !== sec) {
+    clearYtCuedState();
+    if (ytReady && activeMode === null && !ytWarmupActive && !localAudioUrls[n] && !ytErrorTracks[n]) {
+      cueYoutubeTrack(n);
+    }
+  }
+  refreshTrackUi(n);
 }
 
 function editYtUrl(n) {
@@ -1720,17 +1751,32 @@ function editYtUrl(n) {
     customYtUrls[n] = `https://www.youtube.com/watch?v=${id}`;
   }
   delete ytErrorTracks[n];
+  delete ytWarmupTracks[n];
+  ytWarmupSummary = '';
+  if (activeTrackN === n && activeMode === 'youtube') stopAllClips(false);
+  if (ytCuedTrackN === n) clearYtCuedState();
   try { localStorage.setItem('g9_xmas_yt_2026', JSON.stringify(customYtUrls)); } catch (e) {}
   const link = document.getElementById(`ytlink-${n}`);
   if (link) link.href = getTrackYtUrl(n);
+  if (ytReady && activeMode === null && !ytWarmupActive && ytCuedTrackN === null && !localAudioUrls[n]) {
+    cueYoutubeTrack(n);
+  }
   refreshTrackUi(n);
+  updateYtStatusBar();
 }
 
 function resetMusicOverrides() {
   if (!confirm('Reset saved Start(s) timestamps and any swapped YouTube links?')) return;
+  cancelWarmup(false);
+  clearTimeout(autoCueTimeoutId);
+  autoCueTimeoutId = null;
+  stopAllClips(false);
+  clearYtCuedState();
   customStartSecs = {};
   customYtUrls = {};
   ytErrorTracks = {};
+  ytWarmupTracks = {};
+  ytWarmupSummary = '';
   try {
     localStorage.removeItem('g9_xmas_starts_2026');
     localStorage.removeItem('g9_xmas_yt_2026');
@@ -1742,6 +1788,11 @@ function resetMusicOverrides() {
     if (link) link.href = getTrackYtUrl(t.n);
     refreshTrackUi(t.n);
   });
+  if (ytReady && activeMode === null) {
+    const first = findNextCueableTrack(0);
+    if (first !== null) cueYoutubeTrack(first);
+  }
+  updateYtStatusBar();
 }
 
 function refreshTrackUi(n) {
@@ -1755,6 +1806,18 @@ function refreshTrackUi(n) {
     } else if (ytErrorTracks[n]) {
       errEl.className = 'track-err is-error teacher-block';
       errEl.textContent = ytErrorTracks[n];
+    } else if (ytWarmupTracks[n] === 'checking') {
+      errEl.className = 'track-err teacher-block';
+      errEl.textContent = '⏳ Warming up metadata…';
+    } else if (ytWarmupTracks[n] === 'timeout') {
+      errEl.className = 'track-err teacher-block';
+      errEl.textContent = 'No cue response yet — check connection or press Play to test.';
+    } else if (ytCuedReady && ytCuedTrackN === n && activeMode === null) {
+      errEl.className = 'track-err is-ok teacher-block';
+      errEl.textContent = `⚡ Pre-cued at ${ytCuedStartSec}s — ready for fast start`;
+    } else if (ytWarmupTracks[n] === 'cued') {
+      errEl.className = 'track-err is-ok teacher-block';
+      errEl.textContent = '✓ Cued during warm-up (metadata OK)';
     } else {
       errEl.className = 'track-err teacher-block';
       errEl.textContent = '';
@@ -2166,6 +2229,9 @@ function updatePodium() {
 function goSlide(n) {
   if (n < 0 || n >= slides.length) return;
   if (currentSlide !== n) {
+    cancelWarmup(false);
+    clearTimeout(autoCueTimeoutId);
+    autoCueTimeoutId = null;
     stopAllClips();
     stopCarol();
   }
@@ -2234,7 +2300,7 @@ function hideAll(selector) {
 }
 
 function isSantaClueVisible(n) {
-  return santaClueVisible[n] !== false;
+  return Boolean(santaClueVisible[n]);
 }
 
 function toggleSantaClue(n) {
@@ -2369,18 +2435,32 @@ function refreshPosterRounds() {
 function updateYtStatusBar() {
   const txt = document.getElementById('yt-status-text');
   const prevBtn = document.getElementById('yt-preview-btn');
+  const warmBtn = document.getElementById('yt-warmup-btn');
   if (prevBtn) {
     prevBtn.textContent = ytPreviewOpen ? '🙈 Hide Mini Player' : '👁 Show Mini Player';
     prevBtn.style.display = IS_HTTP ? 'inline-flex' : 'none';
+  }
+  if (warmBtn) {
+    warmBtn.style.display = IS_HTTP ? 'inline-flex' : 'none';
+    warmBtn.textContent = ytWarmupActive ? '■ Stop Warm-Up' : '🔥 Warm Up Tracks';
+    warmBtn.className = ytWarmupActive ? 'btn btn-sm btn-cran' : 'btn btn-sm btn-gold';
+    warmBtn.disabled = ytApiStatus === 'unavailable';
   }
   if (!txt) return;
   if (ytApiStatus === 'local-file') {
     txt.innerHTML = '⚠️ <strong>Opened via <code>file://</code>:</strong> YouTube blocks embedded playback locally (Error 153). Upload to GitHub Pages (<code>https://</code>) for hidden clips, or attach local MP3/M4A files.';
   } else if (ytApiStatus === 'ready') {
-    const blockedCount = Object.keys(ytErrorTracks).length;
-    txt.innerHTML = blockedCount > 0
-      ? `✓ Hidden YouTube player ready · <strong>${blockedCount}</strong> track(s) blocked — swap YT link or attach MP3.`
-      : '✓ <strong>Hidden YouTube player ready</strong> — press Play on any track for an automatic 10-second clip. (Watch for pre-roll ads on school Wi-Fi.)';
+    if (ytWarmupActive && ytWarmupCurrentN !== null) {
+      txt.innerHTML = `🔥 <strong>Warming up Track #${ytWarmupCurrentN}</strong> (${ytWarmupQueue.length} remaining) — cueing metadata silently…`;
+    } else if (ytWarmupSummary) {
+      txt.innerHTML = ytWarmupSummary;
+    } else {
+      const blockedCount = Object.keys(ytErrorTracks).length;
+      const cuedNote = (ytCuedReady && ytCuedTrackN !== null) ? ` · Track #${ytCuedTrackN} pre-cued` : '';
+      txt.innerHTML = blockedCount > 0
+        ? `✓ Hidden YouTube player ready${cuedNote} · <strong>${blockedCount}</strong> track(s) unavailable — swap YT link or attach MP3.`
+        : `✓ <strong>Hidden YouTube player ready${cuedNote}</strong> — next track auto-cues after each clip. (Watch for pre-roll ads on school Wi-Fi.)`;
+    }
   } else if (ytApiStatus === 'unavailable') {
     txt.innerHTML = '⚠️ <strong>YouTube API unreachable</strong> (offline or school firewall). Attach local MP3/M4A files or use <strong>⏱</strong> with separate tabs.';
   } else {
@@ -2463,12 +2543,15 @@ function initYtPlayer() {
           clearTimeout(ytApiWatchdogId);
           ytReady = true;
           ytApiStatus = 'ready';
-          updateYtStatusBar();
           if (pendingYtTrack !== null) {
             const n = pendingYtTrack;
             pendingYtTrack = null;
             startYoutubeClip(n);
+          } else {
+            const first = findNextCueableTrack(0);
+            if (first !== null) cueYoutubeTrack(first);
           }
+          updateYtStatusBar();
         },
         onStateChange: handleYtStateChange,
         onError: handleYtError
@@ -2480,13 +2563,217 @@ function initYtPlayer() {
   }
 }
 
+function clearYtCuedState() {
+  const prev = ytCuedTrackN;
+  ytCuedTrackN = null;
+  ytCuedVideoId = null;
+  ytCuedStartSec = null;
+  ytCuedReady = false;
+  if (prev !== null) refreshTrackUi(prev);
+}
+
+function findNextCueableTrack(afterN) {
+  for (const t of MUSIC_TRACKS) {
+    if (t.n <= afterN) continue;
+    if (localAudioUrls[t.n]) continue;
+    if (ytErrorTracks[t.n]) continue;
+    if (extractYouTubeId(getTrackYtUrl(t.n))) return t.n;
+  }
+  return null;
+}
+
+function cueYoutubeTrack(n) {
+  if (!IS_HTTP || !ytReady || !ytPlayer || ytWarmupActive || activeMode !== null || pendingYtTrack !== null) return;
+  if (localAudioUrls[n] || ytErrorTracks[n]) return;
+  const videoId = extractYouTubeId(getTrackYtUrl(n));
+  if (!videoId) return;
+  const startSec = getTrackStartSec(n);
+  if (ytCuedReady && ytCuedTrackN === n && ytCuedVideoId === videoId && ytCuedStartSec === startSec) return;
+
+  const prev = ytCuedTrackN;
+  ytCuedTrackN = n;
+  ytCuedVideoId = videoId;
+  ytCuedStartSec = startSec;
+  ytCuedReady = false;
+  if (prev !== null && prev !== n) refreshTrackUi(prev);
+
+  try {
+    ytPlayer.cueVideoById({ videoId, startSeconds: startSec });
+    const label = document.getElementById('yt-dock-label');
+    if (label) label.textContent = `Track #${n} — Pre-cued Deck`;
+  } catch (e) {
+    clearYtCuedState();
+  }
+  refreshTrackUi(n);
+}
+
+function scheduleAutoCueAfter(finishedTrackN) {
+  clearTimeout(autoCueTimeoutId);
+  autoCueTimeoutId = null;
+  if (!IS_HTTP || !ytReady || ytWarmupActive || finishedTrackN === null) return;
+  const nextN = findNextCueableTrack(finishedTrackN);
+  if (nextN === null) return;
+  autoCueTimeoutId = setTimeout(() => {
+    autoCueTimeoutId = null;
+    if (activeMode === null && !ytWarmupActive && pendingYtTrack === null) {
+      cueYoutubeTrack(nextN);
+      updateYtStatusBar();
+    }
+  }, 250);
+}
+
+function toggleWarmup() {
+  if (ytWarmupActive) {
+    cancelWarmup(true);
+    return;
+  }
+  if (!IS_HTTP || ytApiStatus === 'unavailable') return;
+  if (!ytReady || !ytPlayer) {
+    ytWarmupSummary = '⏳ YouTube player is still loading — wait a second and click <strong>Warm Up Tracks</strong> again.';
+    updateYtStatusBar();
+    return;
+  }
+  clearTimeout(autoCueTimeoutId);
+  autoCueTimeoutId = null;
+  stopAllClips(false);
+  stopCarol();
+
+  ytWarmupQueue = MUSIC_TRACKS
+    .filter(t => !localAudioUrls[t.n] && extractYouTubeId(getTrackYtUrl(t.n)))
+    .map(t => t.n);
+  if (ytWarmupQueue.length === 0) {
+    ytWarmupSummary = 'ℹ️ All tracks use local audio files — no YouTube warm-up needed.';
+    updateYtStatusBar();
+    return;
+  }
+  ytWarmupQueue.forEach(n => {
+    delete ytErrorTracks[n];
+    delete ytWarmupTracks[n];
+  });
+  ytWarmupSummary = '';
+  ytWarmupActive = true;
+  ytWarmupCurrentN = null;
+  updateYtStatusBar();
+  runNextWarmupTrack();
+}
+
+function cancelWarmup(showNote) {
+  const wasActive = ytWarmupActive;
+  const cur = ytWarmupCurrentN;
+  ytWarmupActive = false;
+  ytWarmupQueue = [];
+  ytWarmupCurrentN = null;
+  clearTimeout(ytWarmupTimerId);
+  ytWarmupTimerId = null;
+  if (cur !== null) {
+    document.getElementById(`track-${cur}`)?.classList.remove('loading');
+    if (ytWarmupTracks[cur] === 'checking') delete ytWarmupTracks[cur];
+    refreshTrackUi(cur);
+  }
+  if (wasActive && showNote) {
+    ytWarmupSummary = '⏹ Warm-up stopped.';
+    updateYtStatusBar();
+  } else if (wasActive) {
+    updateYtStatusBar();
+  }
+}
+
+function runNextWarmupTrack() {
+  clearTimeout(ytWarmupTimerId);
+  ytWarmupTimerId = null;
+  if (!ytWarmupActive) return;
+
+  if (ytWarmupQueue.length === 0) {
+    ytWarmupActive = false;
+    ytWarmupCurrentN = null;
+    const testedTracks = MUSIC_TRACKS.filter(t => !localAudioUrls[t.n] && extractYouTubeId(getTrackYtUrl(t.n)));
+    const cuedCount = testedTracks.filter(t => ytWarmupTracks[t.n] === 'cued').length;
+    const errCount = testedTracks.filter(t => ytErrorTracks[t.n]).length;
+    const timeoutCount = testedTracks.filter(t => ytWarmupTracks[t.n] === 'timeout').length;
+    const first = findNextCueableTrack(0);
+    if (first !== null) cueYoutubeTrack(first);
+    const parts = [`<strong>${cuedCount}/${testedTracks.length}</strong> cued`];
+    if (errCount > 0) parts.push(`<strong>${errCount}</strong> unavailable`);
+    if (timeoutCount > 0) parts.push(`<strong>${timeoutCount}</strong> slow/no reply`);
+    const readyNote = first !== null ? ` · Track #${first} ready` : '';
+    ytWarmupSummary = `✓ Warm-up complete: ${parts.join(' · ')}${readyNote}. (Some owner-blocked embeds only report Error 101/150 on Play.)`;
+    updateYtStatusBar();
+    return;
+  }
+
+  const n = ytWarmupQueue.shift();
+  const videoId = extractYouTubeId(getTrackYtUrl(n));
+  const startSec = getTrackStartSec(n);
+  ytWarmupCurrentN = n;
+  ytWarmupTracks[n] = 'checking';
+  document.getElementById(`track-${n}`)?.classList.add('loading');
+  updateYtStatusBar();
+
+  // If this exact track & start time is already cued, YouTube may not re-emit CUED.
+  if (ytCuedReady && ytCuedTrackN === n && ytCuedVideoId === videoId && ytCuedStartSec === startSec) {
+    ytWarmupTracks[n] = 'cued';
+    document.getElementById(`track-${n}`)?.classList.remove('loading');
+    refreshTrackUi(n);
+    ytWarmupTimerId = setTimeout(runNextWarmupTrack, 50);
+    return;
+  }
+
+  clearYtCuedState();
+  ytCuedTrackN = n;
+  ytCuedVideoId = videoId;
+  ytCuedStartSec = startSec;
+  ytCuedReady = false;
+  try {
+    ytPlayer.cueVideoById({ videoId, startSeconds: startSec });
+  } catch (e) {
+    ytErrorTracks[n] = 'Could not cue video — check link or attach MP3/M4A.';
+    ytWarmupTracks[n] = 'error';
+    clearYtCuedState();
+    document.getElementById(`track-${n}`)?.classList.remove('loading');
+    refreshTrackUi(n);
+    ytWarmupTimerId = setTimeout(runNextWarmupTrack, 60);
+    return;
+  }
+
+  ytWarmupTimerId = setTimeout(() => {
+    if (ytWarmupActive && ytWarmupCurrentN === n) {
+      ytWarmupTracks[n] = 'timeout';
+      clearYtCuedState();
+      document.getElementById(`track-${n}`)?.classList.remove('loading');
+      refreshTrackUi(n);
+      runNextWarmupTrack();
+    }
+  }, 4000);
+}
+
 function handleYtStateChange(e) {
+  const YT_STATE = window.YT?.PlayerState || { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
+
+  if (e.data === YT_STATE.CUED) {
+    if (ytWarmupActive && ytWarmupCurrentN !== null) {
+      const wn = ytWarmupCurrentN;
+      clearTimeout(ytWarmupTimerId);
+      ytWarmupTimerId = null;
+      ytWarmupTracks[wn] = 'cued';
+      ytCuedReady = true;
+      document.getElementById(`track-${wn}`)?.classList.remove('loading');
+      refreshTrackUi(wn);
+      ytWarmupTimerId = setTimeout(runNextWarmupTrack, 120);
+      return;
+    }
+    if (activeMode === null && ytCuedTrackN !== null) {
+      ytCuedReady = true;
+      refreshTrackUi(ytCuedTrackN);
+      updateYtStatusBar();
+      return;
+    }
+  }
+
   if (activeMode !== 'youtube' || activeTrackN === null) return;
   const n = activeTrackN;
   const card = document.getElementById(`track-${n}`);
   const btn = document.getElementById(`playbtn-${n}`);
   const st = document.getElementById(`audstat-${n}`);
-  const YT_STATE = window.YT?.PlayerState || { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
 
   if (e.data === YT_STATE.PLAYING) {
     clearTimeout(clipLoadTimeoutId);
@@ -2505,14 +2792,16 @@ function handleYtStateChange(e) {
     ytPlaying = false;
     clipLastTickMs = null;
   } else if (e.data === YT_STATE.ENDED) {
+    const finishedTrack = n;
     stopAllClips();
     playChime();
+    scheduleAutoCueAfter(finishedTrack);
   }
 }
 
 function handleYtError(e) {
   const code = e?.data;
-  const n = activeTrackN;
+  const n = ytWarmupActive ? ytWarmupCurrentN : (activeMode === 'youtube' ? activeTrackN : ytCuedTrackN);
   if (n === null) return;
   let msg = `YouTube error (${code}) — swap YT link or attach local audio.`;
   if (code === 101 || code === 150) {
@@ -2527,9 +2816,26 @@ function handleYtError(e) {
     msg = 'HTML5 player error (Error 5) — try Chrome or attach MP3/M4A.';
   }
   ytErrorTracks[n] = msg;
-  stopAllClips();
-  const st = document.getElementById(`audstat-${n}`);
-  if (st) { st.textContent = 'Clip unavailable — use ⏱'; st.dataset.temp = '1'; }
+  if (ytWarmupActive && ytWarmupCurrentN === n) {
+    clearTimeout(ytWarmupTimerId);
+    ytWarmupTimerId = null;
+    ytWarmupTracks[n] = 'error';
+    clearYtCuedState();
+    document.getElementById(`track-${n}`)?.classList.remove('loading');
+    refreshTrackUi(n);
+    ytWarmupTimerId = setTimeout(runNextWarmupTrack, 80);
+    return;
+  }
+  if (activeMode === 'youtube' && activeTrackN === n) {
+    clearYtCuedState();
+    stopAllClips();
+    const st = document.getElementById(`audstat-${n}`);
+    if (st) { st.textContent = 'Clip unavailable — use ⏱'; st.dataset.temp = '1'; }
+    updateYtStatusBar();
+    return;
+  }
+  clearYtCuedState();
+  refreshTrackUi(n);
   updateYtStatusBar();
 }
 
@@ -2538,10 +2844,14 @@ function attachAudio(n, input) {
   if (!file) return;
   if (localAudioUrls[n]) URL.revokeObjectURL(localAudioUrls[n]);
   if (activeTrackN === n) stopAllClips(false);
+  if (ytCuedTrackN === n) clearYtCuedState();
+  delete ytWarmupTracks[n];
+  delete ytErrorTracks[n];
   localAudioUrls[n] = URL.createObjectURL(file);
   const st = document.getElementById(`audstat-${n}`);
   if (st) { st.textContent = '✓ Local audio ready'; delete st.dataset.temp; }
   refreshTrackUi(n);
+  updateYtStatusBar();
 }
 
 function stopAllClips(skipYtPause = false) {
@@ -2581,7 +2891,11 @@ function stopAllClips(skipYtPause = false) {
   }
 }
 
-function stopClip() { stopAllClips(false); }
+function stopClip() {
+  clearTimeout(autoCueTimeoutId);
+  autoCueTimeoutId = null;
+  stopAllClips(false);
+}
 
 function startClipTicker() {
   if (clipTickerId) return;
@@ -2613,8 +2927,13 @@ function startClipTicker() {
     }
 
     if (clipElapsedMs >= CLIP_DURATION_MS) {
+      const finishedTrack = activeTrackN;
+      const finishedMode = activeMode;
       stopAllClips();
       playChime();
+      if (finishedMode === 'youtube' || finishedMode === 'local') {
+        scheduleAutoCueAfter(finishedTrack);
+      }
     }
   }, 50);
 }
@@ -2645,7 +2964,8 @@ function startYoutubeClip(n) {
     startTimerFallback(n, 'Timer only');
     return;
   }
-  const startVal = Math.max(0, parseFloat(document.getElementById(`start-${n}`)?.value || customStartSecs[n] || '0') || 0);
+  const startVal = getTrackStartSec(n);
+  const isAlreadyCued = ytCuedReady && ytCuedTrackN === n && ytCuedVideoId === videoId && ytCuedStartSec === startVal;
   const label = document.getElementById('yt-dock-label');
   if (label) label.textContent = `Track #${n} — Hidden YouTube Deck`;
 
@@ -2659,13 +2979,19 @@ function startYoutubeClip(n) {
   const btn = document.getElementById(`playbtn-${n}`);
   const st = document.getElementById(`audstat-${n}`);
   card?.classList.add('loading');
-  if (btn) btn.textContent = '⏳ Loading…';
-  if (st) { st.textContent = 'Loading clip…'; st.dataset.temp = '1'; }
+  if (btn) btn.textContent = isAlreadyCued ? '▶ Starting…' : '⏳ Loading…';
+  if (st) { st.textContent = isAlreadyCued ? 'Starting pre-cued clip…' : 'Loading clip…'; st.dataset.temp = '1'; }
 
   try {
     ytPlayer.setVolume(100);
     ytPlayer.unMute();
-    ytPlayer.loadVideoById({ videoId, startSeconds: startVal });
+    if (isAlreadyCued) {
+      clearYtCuedState();
+      ytPlayer.playVideo();
+    } else {
+      clearYtCuedState();
+      ytPlayer.loadVideoById({ videoId, startSeconds: startVal });
+    }
   } catch (e) {
     ytErrorTracks[n] = 'Could not trigger YouTube player — try again or attach MP3/M4A.';
     stopAllClips();
@@ -2686,6 +3012,9 @@ function startYoutubeClip(n) {
 }
 
 function playClip(n) {
+  cancelWarmup(false);
+  clearTimeout(autoCueTimeoutId);
+  autoCueTimeoutId = null;
   stopCarol();
 
   // 1. Local MP3/M4A/WAV attached in this browser session always wins
@@ -2954,4 +3283,3 @@ loadYouTubeApi();
 </script>
 </body>
 </html>
-
