@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Grade 9 Christmas Quiz — 2026 Interactive Edition</title>
+<link rel="preconnect" href="https://www.youtube.com" />
+<link rel="preconnect" href="https://i.ytimg.com" />
+<link rel="preconnect" href="https://s.ytimg.com" />
+<link rel="preconnect" href="https://googlevideo.com" />
 <style>
   :root {
     --evergreen: #103628;
@@ -600,6 +604,60 @@
   .poster-visual.has-photo img {
     opacity: 1;
   }
+
+  /* Secret Santa hat + hollow-rim glasses + beard overlay */
+  .poster-visual img.santa-hat-overlay,
+  .lightbox-stage img.santa-hat-overlay {
+    position: absolute;
+    inset: auto;
+    width: 118%;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center center;
+    transform: translate(-47.26%, -42.41%);
+    pointer-events: none;
+    z-index: 3;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .poster-visual.santa-bg.has-photo img.santa-hat-overlay {
+    opacity: 1;
+  }
+  .poster-card.revealed .poster-visual.santa-bg img.santa-hat-overlay {
+    opacity: 0;
+  }
+  .poster-visual img.santa-hat-overlay.hat-missing,
+  .lightbox-stage img.santa-hat-overlay.hat-missing {
+    display: none !important;
+  }
+
+  /* Teacher-only hat position adjuster */
+  .hat-controls {
+    display: none;
+    flex-wrap: wrap;
+    gap: 3px;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  body.teacher-active .hat-controls { display: flex; }
+  .hat-btn {
+    border: 1px solid var(--border);
+    background: var(--cream);
+    color: var(--evergreen);
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .hat-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
   .zoom-hint {
     display: none;
     position: absolute;
@@ -728,14 +786,32 @@
     cursor: zoom-out;
   }
   .lightbox.open { display: flex; }
-  .lightbox img {
-    max-width: min(92vw, 1080px);
-    max-height: 78vh;
+  .lightbox-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
     border-radius: 16px;
     border: 3px solid var(--gold);
     box-shadow: 0 22px 60px rgba(0,0,0,0.55);
+    background: #111;
+    line-height: 0;
+  }
+  .lightbox-stage img#lightbox-img {
+    display: block;
+    max-width: min(92vw, 1080px);
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     object-fit: contain;
     background: #111;
+  }
+  .lightbox-stage img.santa-hat-overlay.show-hat {
+    opacity: 1;
   }
   .lightbox-cap {
     margin-top: 14px;
@@ -744,6 +820,54 @@
     font-size: 1.2rem;
     font-weight: 700;
     text-align: center;
+  }
+
+  /* 3-state step-by-step reveal (numbers only -> prompt -> answer) */
+  .step-placeholder {
+    font-size: 0.86rem;
+    font-style: italic;
+    color: var(--muted);
+    user-select: none;
+  }
+  .lang-card.prompt-shown .step-placeholder,
+  .lang-card.revealed .step-placeholder,
+  body.teacher-active .lang-card .step-placeholder,
+  .trivia-card.prompt-shown .step-placeholder,
+  .trivia-card.revealed .step-placeholder,
+  body.teacher-active .trivia-card .step-placeholder,
+  .anagram-card.prompt-shown .step-placeholder,
+  .anagram-card.revealed .step-placeholder,
+  body.teacher-active .anagram-card .step-placeholder {
+    display: none;
+  }
+
+  .lang-phrase,
+  .trivia-q-text,
+  .anagram-prompt {
+    display: none;
+  }
+  .lang-card.prompt-shown .lang-phrase,
+  .lang-card.revealed .lang-phrase,
+  body.teacher-active .lang-card .lang-phrase,
+  .trivia-card.prompt-shown .trivia-q-text,
+  .trivia-card.revealed .trivia-q-text,
+  body.teacher-active .trivia-card .trivia-q-text,
+  .anagram-card.prompt-shown .anagram-prompt,
+  .anagram-card.revealed .anagram-prompt,
+  body.teacher-active .anagram-card .anagram-prompt {
+    display: block;
+  }
+
+  .lang-card .num-badge,
+  .trivia-card .num-badge,
+  .anagram-card .num-badge {
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+  .lang-card:not(.prompt-shown):hover .num-badge,
+  .trivia-card:not(.prompt-shown):hover .num-badge,
+  .anagram-card:not(.prompt-shown):hover .num-badge {
+    transform: scale(1.08);
   }
 
   /* Round 3: Languages */
@@ -773,6 +897,7 @@
     color: var(--evergreen);
   }
   .lang-answer {
+    visibility: hidden;
     font-size: 0.92rem;
     font-weight: 800;
     padding: 6px 12px;
@@ -781,6 +906,11 @@
     color: var(--muted);
     min-width: 112px;
     text-align: center;
+  }
+  .lang-card.prompt-shown .lang-answer,
+  .lang-card.revealed .lang-answer,
+  body.teacher-active .lang-card .lang-answer {
+    visibility: visible;
   }
   .lang-card.revealed .lang-answer,
   body.teacher-active .lang-card .lang-answer {
@@ -1130,9 +1260,10 @@
       <div>
         <div class="eyebrow">Round 3 · 10 Points · European Languages</div>
         <h2>🌍 Merry Christmas Around Europe</h2>
-        <p class="slide-desc">Name the exact language for each festive greeting. Click any row to reveal the answer.</p>
+        <p class="slide-desc">Click each number to show the greeting, then click again to reveal the language.</p>
       </div>
       <div class="head-actions">
+        <button class="btn btn-dark" onclick="showAllPrompts('#lang-grid .lang-card')">Show All Prompts</button>
         <button class="btn btn-cran" onclick="revealAll('#lang-grid .lang-card')">Reveal All</button>
         <button class="btn btn-light" onclick="hideAll('#lang-grid .lang-card')">Hide All</button>
       </div>
@@ -1146,9 +1277,10 @@
       <div>
         <div class="eyebrow">Round 4 · 10 Points · Festive Trivia</div>
         <h2>🧠 Christmas Knowledge</h2>
-        <p class="slide-desc">Ten quick-fire Christmas facts and traditions. Click any question card to reveal the answer.</p>
+        <p class="slide-desc">Click each number to show the question, then click again to reveal the answer.</p>
       </div>
       <div class="head-actions">
+        <button class="btn btn-dark" onclick="showAllPrompts('#trivia-grid .trivia-card')">Show All Prompts</button>
         <button class="btn btn-cran" onclick="revealAll('#trivia-grid .trivia-card')">Reveal All</button>
         <button class="btn btn-light" onclick="hideAll('#trivia-grid .trivia-card')">Hide All</button>
       </div>
@@ -1162,7 +1294,7 @@
       <div>
         <div class="eyebrow">Round 5 · 10 Points · Full Name Required (2026 Lineup)</div>
         <h2>🎅 Secret Santas</h2>
-        <p class="slide-desc">Click any portrait to enlarge it on the projector. Missing files fall back cleanly to the emoji and text clues.</p>
+        <p class="slide-desc">Faces start disguised with the Santa hat, hollow-rim glasses &amp; beard overlay. Click Reveal to unmask, or click any portrait to zoom.</p>
       </div>
       <div class="head-actions">
         <button class="btn btn-dark" onclick="toggleHints('santa')">Toggle Clues</button>
@@ -1175,7 +1307,7 @@
       <span>Accepts lowercase <code>.jpg</code>, <code>.png</code>, <code>.jpeg</code>, or <code>.webp</code>. Portraits auto-crop toward the face.</span>
     </div>
     <div class="poster-grid" id="santa-grid"></div>
-    <p class="tip-note teacher-block">Teacher Mode: Upload celebrity portraits into <code>images/</code> using the exact filename on each card. Use <strong>✕</strong> on any card to clear a temporary browser override.</p>
+    <p class="tip-note teacher-block">Teacher Mode: Use <strong>← → ↑ ↓ − + ↺</strong> beneath each portrait to align <code>images/santa-hat-overlay.png</code> over the eyes (saved automatically in this browser). Use <strong>✕</strong> to clear a temporary photo override.</p>
   </section>
 
   <!-- SLIDE 6: ROUND 6 ANAGRAMS -->
@@ -1184,9 +1316,10 @@
       <div>
         <div class="eyebrow">Round 6 · 10 Points · Unscramble Each Festive Word</div>
         <h2>🔤 Christmas Anagrams</h2>
-        <p class="slide-desc">Every clue uses the exact letters of its festive answer. Click any card to reveal!</p>
+        <p class="slide-desc">Click each number to show the scrambled clue, then click again to reveal the answer.</p>
       </div>
       <div class="head-actions">
+        <button class="btn btn-dark" onclick="showAllPrompts('#anagram-grid .anagram-card')">Show All Prompts</button>
         <button class="btn btn-cran" onclick="revealAll('#anagram-grid .anagram-card')">Reveal All</button>
         <button class="btn btn-light" onclick="hideAll('#anagram-grid .anagram-card')">Hide All</button>
       </div>
@@ -1218,7 +1351,10 @@
 
 <!-- Full-screen photo lightbox -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()" role="dialog" aria-modal="true" aria-label="Zoomed quiz photo">
-  <img id="lightbox-img" src="" alt="Enlarged quiz image" />
+  <div class="lightbox-stage">
+    <img id="lightbox-img" src="" alt="Enlarged quiz image" />
+    <img id="lightbox-hat" class="santa-hat-overlay" src="images/santa-hat-overlay.png" alt="" aria-hidden="true" onerror="this.classList.add('hat-missing')" />
+  </div>
   <div class="lightbox-cap" id="lightbox-cap"></div>
 </div>
 
@@ -1245,6 +1381,7 @@
 /* ================= CONFIG ================= */
 // Relative path so it works at root or inside any GitHub Pages repo/subfolder.
 const IMAGE_DIR = 'images/';
+const SANTA_HAT_SRC = `${IMAGE_DIR}santa-hat-overlay.png`;
 // Extension fallback order if a file is missing (lowercase — GitHub Pages is case-sensitive).
 const IMAGE_EXTS = ['jpg', 'png', 'jpeg', 'webp'];
 const CLIP_DURATION_MS = 10000;
@@ -1354,6 +1491,21 @@ let imageStates = { film: {}, santa: {} };
 let localAudioUrls = {};
 let customStartSecs = {};
 let customYtUrls = {};
+// Glasses-center position (x%, y% inside the cropped portrait frame) & overlay width (w%).
+// Fine-tune per celebrity in Teacher Mode using the ← → ↑ ↓ − + ↺ buttons (saved in localStorage).
+const DEFAULT_HAT_POS = {
+  1: { x: 49, y: 44, w: 128 }, // Friedrich Merz
+  2: { x: 45, y: 17, w: 92 },  // Jamal Musiala (sits higher/smaller above jersey)
+  3: { x: 48, y: 44, w: 130 }, // Sabrina Carpenter
+  4: { x: 48, y: 38, w: 112 }, // Lamine Yamal
+  5: { x: 43, y: 38, w: 116 }, // Ariana Grande
+  6: { x: 50, y: 36, w: 116 }, // Jude Bellingham
+  7: { x: 54, y: 42, w: 118 }, // King Charles III
+  8: { x: 50, y: 38, w: 118 }, // Jenna Ortega
+  9: { x: 50, y: 38, w: 118 }, // Billie Eilish
+  10: { x: 44, y: 44, w: 120 } // Taylor Swift
+};
+let hatPositions = {};
 let clipTimers = {};
 let clipTickerId = null;
 let clipLoadTimeoutId = null;
@@ -1383,6 +1535,8 @@ try {
   customImages = JSON.parse(localStorage.getItem('g9_xmas_imgs_2026') || '{}') || {};
   customStartSecs = JSON.parse(localStorage.getItem('g9_xmas_starts_2026') || '{}') || {};
   customYtUrls = JSON.parse(localStorage.getItem('g9_xmas_yt_2026') || '{}') || {};
+  const savedHats = JSON.parse(localStorage.getItem('g9_xmas_hats_2026') || '{}');
+  if (savedHats && typeof savedHats === 'object') hatPositions = savedHats;
 } catch (e) {}
 
 const NOTE_FREQ = {
@@ -1633,18 +1787,87 @@ function onRepoImgError(img, type, n) {
   updateRoundStatus(type);
 }
 
+function getHatPos(n) {
+  return { ...(DEFAULT_HAT_POS[n] || { x: 50, y: 38, w: 118 }), ...(hatPositions[n] || {}) };
+}
+
+function applyHatStyle(el, p) {
+  if (!el) return;
+  el.style.left = `${p.x}%`;
+  el.style.top = `${p.y}%`;
+  el.style.width = `${p.w}%`;
+}
+
+function nudgeHat(n, dx, dy, dw, e) {
+  if (e) e.stopPropagation();
+  const cur = getHatPos(n);
+  hatPositions[n] = {
+    x: Math.max(0, Math.min(100, Math.round((cur.x + dx) * 2) / 2)),
+    y: Math.max(0, Math.min(100, Math.round((cur.y + dy) * 2) / 2)),
+    w: Math.max(50, Math.min(220, Math.round(cur.w + dw)))
+  };
+  try { localStorage.setItem('g9_xmas_hats_2026', JSON.stringify(hatPositions)); } catch (err) {}
+  applyHatStyle(document.getElementById(`hat-santa-${n}`), hatPositions[n]);
+}
+
+function resetHat(n, e) {
+  if (e) e.stopPropagation();
+  delete hatPositions[n];
+  try { localStorage.setItem('g9_xmas_hats_2026', JSON.stringify(hatPositions)); } catch (err) {}
+  applyHatStyle(document.getElementById(`hat-santa-${n}`), getHatPos(n));
+}
+
+function positionLightboxHat(visual, img, n) {
+  const lHat = document.getElementById('lightbox-hat');
+  if (!lHat) return;
+  const p = getHatPos(n);
+  const cw = visual.clientWidth;
+  const ch = visual.clientHeight;
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  if (cw > 0 && ch > 0 && nw > 0 && nh > 0) {
+    // Map card cover-crop coordinates (object-position: 50% 18%) to the uncropped lightbox image.
+    const scale = Math.max(cw / nw, ch / nh);
+    const dw = nw * scale;
+    const dh = nh * scale;
+    const ox = (cw - dw) * 0.5;
+    const oy = (ch - dh) * 0.18;
+    const px = (p.x / 100) * cw;
+    const py = (p.y / 100) * ch;
+    const nx = ((px - ox) / dw) * 100;
+    const ny = ((py - oy) / dh) * 100;
+    const owPct = (((p.w / 100) * cw) / dw) * 100;
+    lHat.style.left = `${nx}%`;
+    lHat.style.top = `${ny}%`;
+    lHat.style.width = `${owPct}%`;
+  } else {
+    applyHatStyle(lHat, p);
+  }
+}
+
 function openLightbox(type, n) {
   const key = `${type}-${n}`;
   const card = document.getElementById(`card-${key}`);
   const visual = card?.querySelector('.poster-visual');
   if (!visual || !visual.classList.contains('has-photo')) return;
-  const img = visual.querySelector('img');
+  const img = visual.querySelector('img:not(.santa-hat-overlay)');
   if (!img) return;
   const list = type === 'film' ? FILMS : SANTAS;
   const item = list.find(x => x.n === n);
   const label = type === 'film' ? `Film #${n}` : `Secret Santa #${n}`;
   const showAns = teacherMode || card.classList.contains('revealed');
   document.getElementById('lightbox-img').src = img.src;
+  const lHat = document.getElementById('lightbox-hat');
+  if (lHat) {
+    if (type === 'santa' && !card.classList.contains('revealed')) {
+      lHat.classList.remove('hat-missing');
+      lHat.src = SANTA_HAT_SRC;
+      positionLightboxHat(visual, img, n);
+      lHat.classList.add('show-hat');
+    } else {
+      lHat.classList.remove('show-hat');
+    }
+  }
   document.getElementById('lightbox-cap').textContent = showAns && item ? `${label} — ${item.title || item.name}` : label;
   document.getElementById('lightbox').classList.add('open');
 }
@@ -1680,6 +1903,10 @@ function buildPosterRound(type, items, containerId) {
                loading="eager"
                onload="onRepoImgLoad(this, '${type}', ${item.n})"
                onerror="onRepoImgError(this, '${type}', ${item.n})" />
+          ${isSanta ? (() => {
+            const hp = getHatPos(item.n);
+            return `<img class="santa-hat-overlay" id="hat-santa-${item.n}" src="${esc(SANTA_HAT_SRC)}" alt="" aria-hidden="true" style="left:${hp.x}%; top:${hp.y}%; width:${hp.w}%;" onerror="this.classList.add('hat-missing')" />`;
+          })() : ''}
           <span class="zoom-hint">⤢ Zoom</span>
           <div class="emoji-cluster">${item.emoji}</div>
           <div class="visual-tag">${esc(item.tag)}</div>
@@ -1689,6 +1916,15 @@ function buildPosterRound(type, items, containerId) {
           <div class="hint-hidden" id="hintoff-${key}" style="display:${hintsVisible[type] ? 'none' : 'block'}">${isSanta ? 'Clue hidden' : 'Use visual clues'}</div>
           <div class="answer-box">${esc(item.title || item.name)}</div>
           <div class="img-path-tag teacher-block" id="imgtag-${key}">${esc(basePath)}.jpg</div>
+          ${isSanta ? `<div class="hat-controls" title="Adjust hat/glasses overlay (saves in this browser)">
+            <button type="button" class="hat-btn" onclick="nudgeHat(${item.n},-2,0,0,event)" title="Move left">←</button>
+            <button type="button" class="hat-btn" onclick="nudgeHat(${item.n},2,0,0,event)" title="Move right">→</button>
+            <button type="button" class="hat-btn" onclick="nudgeHat(${item.n},0,-2,0,event)" title="Move up">↑</button>
+            <button type="button" class="hat-btn" onclick="nudgeHat(${item.n},0,2,0,event)" title="Move down">↓</button>
+            <button type="button" class="hat-btn" onclick="nudgeHat(${item.n},0,0,-6,event)" title="Shrink">−</button>
+            <button type="button" class="hat-btn" onclick="nudgeHat(${item.n},0,0,6,event)" title="Enlarge">+</button>
+            <button type="button" class="hat-btn" onclick="resetHat(${item.n},event)" title="Reset default position">↺</button>
+          </div>` : ''}
           <div class="poster-footer">
             <button class="btn btn-sm btn-light" onclick="toggleOne('#card-${key}')">Reveal</button>
             <span class="teacher-only" style="gap:4px;">
@@ -1708,9 +1944,10 @@ function buildPosterRound(type, items, containerId) {
 
 function buildLanguages() {
   document.getElementById('lang-grid').innerHTML = LANGUAGES.map(item => `
-    <div class="lang-card" id="lang-${item.n}" onclick="toggleOne('#lang-${item.n}')">
+    <div class="lang-card" id="lang-${item.n}" onclick="cycleStep('#lang-${item.n}')">
       <div class="lang-left">
         <span class="num-badge">${item.n}</span>
+        <span class="step-placeholder">Click to show greeting</span>
         <span class="lang-phrase">${esc(item.phrase)}</span>
       </div>
       <span class="lang-answer" data-ans="${esc(item.lang)}">Click to reveal</span>
@@ -1729,10 +1966,11 @@ function syncLangText() {
 
 function buildTrivia() {
   document.getElementById('trivia-grid').innerHTML = TRIVIA.map(item => `
-    <div class="trivia-card" id="triv-${item.n}" onclick="toggleOne('#triv-${item.n}')">
+    <div class="trivia-card" id="triv-${item.n}" onclick="cycleStep('#triv-${item.n}')">
       <div class="trivia-q">
         <span class="num-badge">${item.n}</span>
-        <span>${esc(item.q)}</span>
+        <span class="step-placeholder">Click to show question</span>
+        <span class="trivia-q-text">${esc(item.q)}</span>
       </div>
       <div class="trivia-a">${esc(item.a)}</div>
     </div>
@@ -1741,10 +1979,11 @@ function buildTrivia() {
 
 function buildAnagrams() {
   document.getElementById('anagram-grid').innerHTML = ANAGRAMS.map(item => `
-    <div class="anagram-card" id="ana-${item.n}" onclick="toggleOne('#ana-${item.n}')">
+    <div class="anagram-card" id="ana-${item.n}" onclick="cycleStep('#ana-${item.n}')">
       <div style="display:flex; gap:12px; align-items:center;">
         <span class="num-badge">${item.n}</span>
-        <div>
+        <span class="step-placeholder">Click to show anagram</span>
+        <div class="anagram-prompt">
           <div class="anagram-scramble">${esc(item.scramble)}</div>
           <div class="anagram-meta">(${esc(item.words)})</div>
         </div>
@@ -1821,13 +2060,35 @@ function toggleOne(selector) {
   syncLangText();
 }
 
+function cycleStep(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+  if (!el.classList.contains('prompt-shown')) {
+    el.classList.add('prompt-shown');
+  } else if (!el.classList.contains('revealed')) {
+    el.classList.add('revealed');
+  } else {
+    el.classList.remove('prompt-shown', 'revealed');
+  }
+  syncLangText();
+}
+
+function showAllPrompts(selector) {
+  document.querySelectorAll(selector).forEach(el => el.classList.add('prompt-shown'));
+  syncLangText();
+}
+
 function revealAll(selector) {
-  document.querySelectorAll(selector).forEach(el => el.classList.add('revealed'));
+  document.querySelectorAll(selector).forEach(el => {
+    el.classList.add('prompt-shown', 'revealed');
+  });
   syncLangText();
 }
 
 function hideAll(selector) {
-  document.querySelectorAll(selector).forEach(el => el.classList.remove('revealed'));
+  document.querySelectorAll(selector).forEach(el => {
+    el.classList.remove('prompt-shown', 'revealed');
+  });
   syncLangText();
 }
 
@@ -2510,3 +2771,4 @@ loadYouTubeApi();
 </script>
 </body>
 </html>
+
