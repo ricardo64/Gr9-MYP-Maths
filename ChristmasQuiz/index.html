@@ -166,6 +166,13 @@
     color: #fff;
   }
   .btn.btn-cran:hover { background: var(--cranberry-dark); }
+  .btn.btn-spotify {
+    background: #1db954;
+    border-color: #1db954;
+    color: #0b261c;
+    font-weight: 700;
+  }
+  .btn.btn-spotify:hover { background: #1ed760; border-color: #1ed760; }
   .btn-sm { padding: 4px 8px; font-size: 0.74rem; border-radius: 6px; }
 
   .teacher-banner {
@@ -1227,6 +1234,111 @@
     text-align: center;
   }
 
+  /* Slide 8: Spotify Playlist Embed (352px full player) */
+  .spotify-player-shell {
+    width: 100%;
+    height: 352px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #121212;
+    border: 1.5px solid rgba(29, 185, 84, 0.45);
+    box-shadow: 0 12px 28px rgba(11, 38, 28, 0.18);
+  }
+  .spotify-player-shell iframe {
+    width: 100%;
+    height: 352px;
+    border: 0;
+    border-radius: 12px;
+    display: block;
+  }
+  .spotify-placeholder {
+    height: 100%;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    background: radial-gradient(circle at top right, #193f2e 0%, #121a16 62%, #0e1210 100%);
+    color: var(--ivory);
+  }
+  .spotify-placeholder .sp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(29, 185, 84, 0.16);
+    border: 1px solid rgba(29, 185, 84, 0.5);
+    color: #5be58b;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .spotify-placeholder h3 {
+    font-size: 1.55rem;
+    color: #fff;
+  }
+  .spotify-placeholder p {
+    margin: 0;
+    max-width: 560px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: rgba(250, 246, 238, 0.84);
+  }
+  .spotify-setup-bar {
+    display: none;
+    margin-top: 14px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    gap: 10px;
+    flex-direction: column;
+    font-size: 0.84rem;
+    color: var(--evergreen);
+  }
+  body.teacher-active .spotify-setup-bar { display: flex; }
+  .spotify-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .spotify-url-input {
+    flex: 1 1 280px;
+    min-width: 220px;
+    padding: 8px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.86rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  .spotify-url-input:focus {
+    outline: none;
+    border-color: #1db954;
+    box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.2);
+  }
+  .spotify-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .spotify-msg {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .spotify-msg.is-error { color: var(--cranberry-dark); }
+  .spotify-msg.is-ok { color: var(--ok-fg); }
+
   input[type="file"].hidden-input { display: none; }
 
   /* Responsive */
@@ -1292,6 +1404,10 @@
     <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
       <button class="btn btn-gold" style="padding:12px 24px; font-size:1rem;" onclick="goSlide(1)">Start Round 1 →</button>
       <button class="btn" style="padding:12px 20px; font-size:0.95rem;" onclick="toggleTeacherMode()">Open Teacher Setup</button>
+      <button class="btn btn-spotify" style="padding:12px 20px; font-size:0.95rem;" onclick="goSlide(8)" title="Jump to the Spotify Christmas Playlist slide at the end">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.8 15.1c-.2.3-.6.4-.9.2-2.5-1.5-5.6-1.9-9.3-1-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9c-.2.4-.7.5-1.1.3-2.8-1.7-7.1-2.2-10.5-1.2-.4.1-.8-.1-.9-.5-.1-.4.1-.8.5-.9 3.8-1.2 8.6-.6 11.8 1.4.4.2.5.7.2.9zm.1-3c-3.4-2-9-2.2-12.3-1.2-.5.1-1-.1-1.2-.6-.1-.5.1-1 .6-1.2 3.7-1.1 9.9-.9 13.8 1.4.5.3.6.9.3 1.3-.3.4-.8.6-1.2.3z"/></svg>
+        <span>Spotify Christmas Playlist</span>
+      </button>
     </div>
   </section>
 
@@ -1431,7 +1547,7 @@
   </section>
 
   <!-- SLIDE 7: FINAL PODIUM -->
-  <section class="slide" data-title="Scores">
+  <section class="slide" id="scores-slide" data-title="Scores">
     <div class="slide-head">
       <div>
         <div class="eyebrow">Final Standings · Out of 60 Points</div>
@@ -1444,9 +1560,49 @@
       </div>
     </div>
     <div class="podium-grid" id="podium-grid"></div>
-    <div style="text-align:center; margin-top:26px;">
-      <p style="font-family:Georgia,serif; font-size:1.25rem; color:var(--evergreen);">Need a tiebreaker? Jump back to <strong>Round 1</strong> and play a <strong>Mystery Carol Clip</strong>! 🔔</p>
+    <div style="text-align:center; margin-top:26px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center;">
+      <p style="width:100%; margin:0 0 6px; font-family:Georgia,serif; font-size:1.25rem; color:var(--evergreen);">Need a tiebreaker? Jump back to <strong>Round 1</strong> and play a <strong>Mystery Carol Clip</strong>! 🔔</p>
       <button class="btn btn-dark" onclick="goSlide(1)">← Back to Tiebreaker Carols</button>
+      <button class="btn btn-spotify" onclick="goSlide(8)">🎧 Spotify Christmas Playlist →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: SPOTIFY CHRISTMAS PLAYLIST -->
+  <section class="slide" id="playlist-slide" data-title="Playlist">
+    <div class="slide-head">
+      <div>
+        <div class="eyebrow">Bonus · Background Music · 12 Songs · 40 Mins</div>
+        <h2>🎧 Spotify Christmas Playlist</h2>
+        <p class="slide-desc">Full 352px Spotify player for background music between rounds or during the prize ceremony.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-spotify" id="spotify-open-link" href="https://open.spotify.com/playlist/7GVEdq7RWPfjrnfrbN8RoW" target="_blank" rel="noopener noreferrer" style="display:inline-flex;">↗ Open in Spotify</a>
+        <button class="btn btn-light" onclick="goSlide(7)">← Back to Scores</button>
+        <button class="btn btn-dark" onclick="goSlide(0)">⌂ Start</button>
+      </div>
+    </div>
+
+    <div class="spotify-player-shell" id="spotify-embed-slot">
+      <iframe title="Spotify Christmas Playlist" style="border-radius:12px; display:block;" src="https://open.spotify.com/embed/playlist/7GVEdq7RWPfjrnfrbN8RoW?utm_source=generator&amp;theme=0" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+
+    <div class="spotify-setup-bar" id="spotify-setup-bar">
+      <div>
+        <strong>Teacher Setup — Spotify Playlist Link:</strong>
+        In the Spotify app, tap <strong>Share → Copy link to playlist</strong> (no Embed button needed), paste it below, and click <strong>Save &amp; Embed</strong>. It saves automatically in this browser.
+        The default playlist is already baked in permanently; to swap it across all devices on GitHub Pages, replace <code>DEFAULT_SPOTIFY_PLAYLIST_URL</code> near the top of the <code>&lt;script&gt;</code> section.
+      </div>
+      <div class="spotify-input-row">
+        <input type="text" class="spotify-url-input" id="spotify-url-input" placeholder="https://open.spotify.com/playlist/..." aria-label="Spotify playlist link or ID" />
+        <button type="button" class="btn btn-spotify" onclick="saveSpotifyPlaylist()">Save &amp; Embed</button>
+        <button type="button" class="btn btn-light" onclick="clearSpotifyPlaylist()">Clear</button>
+      </div>
+      <div class="spotify-msg" id="spotify-msg"></div>
+    </div>
+
+    <div class="spotify-meta-row">
+      <span id="spotify-status-note">Full-track playback requires signing into Spotify in this browser (otherwise Spotify plays 30-second previews).</span>
+      <span>12 songs · ~40 mins · 352px full player</span>
     </div>
   </section>
 
@@ -1475,7 +1631,7 @@
   <div class="teams-row" id="teams-row"></div>
   <div class="slide-nav-bottom">
     <button class="btn btn-sm" onclick="prevSlide()">← Prev</button>
-    <span id="slide-counter" style="font-size:0.82rem; min-width:56px; text-align:center; color:var(--gold-soft); font-weight:700;">1 / 8</span>
+    <span id="slide-counter" style="font-size:0.82rem; min-width:56px; text-align:center; color:var(--gold-soft); font-weight:700;">1 / 9</span>
     <button class="btn btn-sm btn-gold" onclick="nextSlide()">Next →</button>
   </div>
 </footer>
@@ -1490,6 +1646,8 @@ const IMAGE_EXTS = ['jpg', 'png', 'jpeg', 'webp'];
 const CLIP_DURATION_MS = 10000;
 const CLIP_FADE_MS = 600;
 const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
+// Canonical Spotify playlist URL embedded permanently across all devices (12 songs · 40 mins):
+const DEFAULT_SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/7GVEdq7RWPfjrnfrbN8RoW';
 
 /* ================= DATA ================= */
 const MUSIC_TRACKS = [
@@ -1595,6 +1753,7 @@ let imageStates = { film: {}, santa: {} };
 let localAudioUrls = {};
 let customStartSecs = {};
 let customYtUrls = {};
+let customSpotifyUrl = '';
 // Glasses-center position (x%, y% inside the cropped portrait frame) & overlay width (w%).
 // Fine-tune per celebrity in Teacher Mode using the ← → ↑ ↓ − + ↺ buttons (saved in localStorage).
 const DEFAULT_HAT_POS = {
@@ -1650,6 +1809,7 @@ try {
   customImages = JSON.parse(localStorage.getItem('g9_xmas_imgs_2026') || '{}') || {};
   customStartSecs = JSON.parse(localStorage.getItem('g9_xmas_starts_2026') || '{}') || {};
   customYtUrls = JSON.parse(localStorage.getItem('g9_xmas_yt_2026') || '{}') || {};
+  customSpotifyUrl = localStorage.getItem('g9_xmas_spotify_2026') || '';
   const savedHats = JSON.parse(localStorage.getItem('g9_xmas_hats_2026') || '{}');
   if (savedHats && typeof savedHats === 'object') hatPositions = savedHats;
 } catch (e) {}
@@ -2240,7 +2400,7 @@ function goSlide(n) {
   slides[currentSlide].classList.add('active');
   document.querySelectorAll('#nav-pills .pill').forEach((p, i) => p.classList.toggle('active', i === n));
   document.getElementById('slide-counter').textContent = `${n+1} / ${slides.length}`;
-  if (n === slides.length - 1) updatePodium();
+  if (slides[n]?.id === 'scores-slide') updatePodium();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function nextSlide() { goSlide((currentSlide + 1) % slides.length); }
@@ -3270,6 +3430,123 @@ document.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'f') toggleFullscreen();
 });
 
+
+/* ================= SPOTIFY PLAYLIST EMBED (352px FULL PLAYER) ================= */
+function extractSpotifyPlaylistId(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  if (/^[A-Za-z0-9]{22}$/.test(s)) return s;
+  const uriMatch = s.match(/^spotify:playlist:([A-Za-z0-9]{22})$/i);
+  if (uriMatch) return uriMatch[1];
+  try {
+    const u = new URL(s.startsWith('http') ? s : `https://${s}`);
+    const host = u.hostname.replace(/^www\./, '');
+    if (host === 'open.spotify.com' || host === 'play.spotify.com') {
+      const m = u.pathname.match(/(?:^|\/)playlist\/([A-Za-z0-9]{22})(?:\/|$)/);
+      if (m) return m[1];
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getActiveSpotifyUrl() {
+  return (customSpotifyUrl || DEFAULT_SPOTIFY_PLAYLIST_URL || '').trim();
+}
+
+function renderSpotifyEmbed() {
+  const slot = document.getElementById('spotify-embed-slot');
+  const openLink = document.getElementById('spotify-open-link');
+  const inp = document.getElementById('spotify-url-input');
+  const note = document.getElementById('spotify-status-note');
+  if (!slot) return;
+
+  const raw = getActiveSpotifyUrl();
+  const id = extractSpotifyPlaylistId(raw);
+  if (inp && document.activeElement !== inp) inp.value = raw;
+
+  if (id) {
+    const embedSrc = `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`;
+    const existingIframe = slot.querySelector('iframe');
+    if (!existingIframe || existingIframe.getAttribute('src') !== embedSrc) {
+      slot.innerHTML = `<iframe title="Spotify Christmas Playlist" style="border-radius:12px; display:block;" src="${esc(embedSrc)}" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    }
+    if (openLink) {
+      openLink.href = `https://open.spotify.com/playlist/${id}`;
+      openLink.style.display = 'inline-flex';
+    }
+    if (note) {
+      note.innerHTML = IS_HTTP
+        ? 'Full-track playback requires signing into Spotify in this browser (otherwise Spotify plays 30-second previews).'
+        : '⚠️ Opened via <code>file://</code> — if the player looks blank locally, upload to GitHub Pages (<code>https://</code>) or use <strong>↗ Open in Spotify</strong>.';
+    }
+  } else {
+    slot.innerHTML = `
+      <div class="spotify-placeholder">
+        <div class="sp-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.8 15.1c-.2.3-.6.4-.9.2-2.5-1.5-5.6-1.9-9.3-1-.3.1-.7-.1-.8-.5-.1-.3.1-.7.5-.8 4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9zm1.3-2.9c-.2.4-.7.5-1.1.3-2.8-1.7-7.1-2.2-10.5-1.2-.4.1-.8-.1-.9-.5-.1-.4.1-.8.5-.9 3.8-1.2 8.6-.6 11.8 1.4.4.2.5.7.2.9zm.1-3c-3.4-2-9-2.2-12.3-1.2-.5.1-1-.1-1.2-.6-.1-.5.1-1 .6-1.2 3.7-1.1 9.9-.9 13.8 1.4.5.3.6.9.3 1.3-.3.4-.8.6-1.2.3z"/></svg>
+          352px Full Player Slot Ready
+        </div>
+        <h3>Spotify Christmas Playlist (12 songs · 40 mins)</h3>
+        <p>No Spotify playlist link has been added yet. Open <strong>Teacher Mode (T)</strong> and paste your playlist link (<strong>Share → Copy link to playlist</strong> in the Spotify app) below to load the live player here.</p>
+        <button type="button" class="btn btn-spotify" onclick="openSpotifySetup()">Paste Playlist Link (Teacher Mode)</button>
+      </div>
+    `;
+    if (openLink) openLink.style.display = 'none';
+    if (note) {
+      note.textContent = 'Ready for any public or link-shared Spotify playlist URL (including /intl-de/ links).';
+    }
+  }
+}
+
+function openSpotifySetup() {
+  if (!teacherMode) toggleTeacherMode();
+  setTimeout(() => {
+    const inp = document.getElementById('spotify-url-input');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 60);
+}
+
+function saveSpotifyPlaylist() {
+  const inp = document.getElementById('spotify-url-input');
+  const msg = document.getElementById('spotify-msg');
+  const raw = (inp?.value || '').trim();
+  if (!raw) {
+    if (msg) {
+      msg.className = 'spotify-msg is-error';
+      msg.textContent = 'Paste a Spotify playlist URL (open.spotify.com/playlist/…) or 22-character ID first.';
+    }
+    return;
+  }
+  const id = extractSpotifyPlaylistId(raw);
+  if (!id) {
+    if (msg) {
+      msg.className = 'spotify-msg is-error';
+      msg.textContent = 'That does not look like a Spotify playlist link. Use Share → Copy link to playlist in Spotify (short spotify.link URLs must be opened once in a browser to reveal the full open.spotify.com/playlist/... link).';
+    }
+    return;
+  }
+  customSpotifyUrl = `https://open.spotify.com/playlist/${id}`;
+  try { localStorage.setItem('g9_xmas_spotify_2026', customSpotifyUrl); } catch (e) {}
+  if (msg) {
+    msg.className = 'spotify-msg is-ok';
+    msg.textContent = `✓ Embedded playlist ${id} (saved in this browser).`;
+  }
+  renderSpotifyEmbed();
+}
+
+function clearSpotifyPlaylist() {
+  customSpotifyUrl = '';
+  try { localStorage.removeItem('g9_xmas_spotify_2026'); } catch (e) {}
+  const msg = document.getElementById('spotify-msg');
+  if (msg) {
+    msg.className = 'spotify-msg';
+    msg.textContent = DEFAULT_SPOTIFY_PLAYLIST_URL
+      ? 'Cleared browser override; reverted to DEFAULT_SPOTIFY_PLAYLIST_URL.'
+      : 'Cleared saved Spotify playlist link.';
+  }
+  renderSpotifyEmbed();
+}
+
 /* ================= INIT ================= */
 buildNav();
 buildMusic();
@@ -3278,6 +3555,7 @@ buildLanguages();
 buildTrivia();
 buildAnagrams();
 buildScores();
+renderSpotifyEmbed();
 renderGlobalTimer();
 loadYouTubeApi();
 </script>
